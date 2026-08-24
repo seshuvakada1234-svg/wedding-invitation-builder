@@ -48,8 +48,6 @@ function initializeAdmin() {
       console.log("Firebase Admin: init with individual env vars...");
       console.log("- projectId:", projectId);
       console.log("- clientEmail:", clientEmail);
-      console.log("- privateKey starts:", formattedKey.substring(0, 40));
-      console.log("- privateKey newlines:", (formattedKey.match(/\n/g) || []).length);
       return admin.initializeApp({
         credential: admin.credential.cert({
           projectId,

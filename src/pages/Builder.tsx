@@ -925,7 +925,6 @@ export default function Builder() {
 
     const formDataBody = new FormData();
     formDataBody.append("file", file);
-    formDataBody.append("userId", currentUser.uid);
     formDataBody.append("inviteId", siteSlug);
 
     const res = await authFetch("/api/upload", {
@@ -1611,6 +1610,7 @@ export default function Builder() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
+        body: JSON.stringify({ inviteId: formData.id || inviteId || siteSlug }),
       });
       const orderData = await orderRes.json();
 

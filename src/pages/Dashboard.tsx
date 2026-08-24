@@ -51,7 +51,7 @@ export default function Dashboard() {
   async function fetchUserProfile() {
     if (!user) return;
     try {
-      const res = await authFetch(`/api/user-status?userId=${user.uid}`);
+      const res = await authFetch("/api/user-status");
       const data = await res.json();
       if (data.success) {
         setUserProfile(data);

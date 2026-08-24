@@ -72,7 +72,7 @@ export default function CountdownTimer({ targetDate, theme = 'royal', className 
     <motion.div 
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className={`${styles.container} ${className}`}
+      className={`${styles.container} ${className}`.trim()}
     >
       {[
         { label: 'Days', value: timeLeft.days },

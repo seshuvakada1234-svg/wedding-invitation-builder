@@ -14,6 +14,7 @@ import { adminAuth, adminDb } from "./src/lib/firebaseAdmin.js";
 import { verifyUser, verifyAdmin } from "./src/lib/authServer.js";
 import Razorpay from "razorpay";
 import crypto from "crypto";
+import apiHandler from "./api/index.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -380,12 +381,24 @@ async function startServer() {
   const app = express();
   const PORT = 3000;
 
-  app.use(cors());
+  const openCors = cors();
+  app.use((req, res, next) => {
+    if (req.path.startsWith("/api/")) return next();
+    return openCors(req, res, next);
+  });
 
   // Logging middleware
   app.use((req, res, next) => {
     console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
     next();
+  });
+
+  app.all("/api/*", async (req, res, next) => {
+    try {
+      await apiHandler(req as any, res as any);
+    } catch (error) {
+      next(error);
+    }
   });
 
   // ── Upload handler (using formidable) ───────────────────────────────────

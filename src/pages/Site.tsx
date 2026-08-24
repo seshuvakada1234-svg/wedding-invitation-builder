@@ -2,10 +2,7 @@ import { useParams } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { getTemplateById } from "../templates";
 import SEO from "../components/SEO";
-import { db } from "../lib/firebase";
-import { collection, query, where, onSnapshot } from "firebase/firestore";
 import { Eye } from "lucide-react";
-import { trackInvitationView } from "../lib/viewTracker";
 
 export default function Site() {
   const { id: slugOrId } = useParams<{ id: string }>();
@@ -16,26 +13,37 @@ export default function Site() {
   useEffect(() => {
     if (!slugOrId) return;
 
-    // Use query to find by slug OR id
-    const q = query(collection(db, "invites"), where("slug", "==", slugOrId));
-    
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      if (!snapshot.empty) {
-        const data = { id: snapshot.docs[0].id, ...snapshot.docs[0].data() };
-        setInvite(data);
-        // Track unique session view
-        trackInvitationView(data.id);
-      } else {
-        setError("Story not found");
-      }
-      setLoading(false);
-    }, (err) => {
-      console.error("Firestore error:", err);
-      setError("Unable to load invitation");
-      setLoading(false);
-    });
+    let cancelled = false;
 
-    return () => unsubscribe();
+    const load = async () => {
+      try {
+        const viewedKey = `viewed_${slugOrId}`;
+        const shouldIncrement = !sessionStorage.getItem(viewedKey);
+        const res = await fetch(`/api/get-invite?id=${encodeURIComponent(slugOrId)}${shouldIncrement ? "&increment=true" : ""}`);
+        const data = await res.json();
+        if (!res.ok || !data?.success || !data?.invite) {
+          throw new Error(data?.error || "Story not found");
+        }
+        if (!cancelled) {
+          setInvite(data.invite);
+          setError(null);
+          if (shouldIncrement) sessionStorage.setItem(viewedKey, "1");
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError("Story not found");
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    load();
+    return () => {
+      cancelled = true;
+    };
   }, [slugOrId]);
 
   if (loading) return (
