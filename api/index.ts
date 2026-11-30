@@ -177,6 +177,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.json({ razorpayKeyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || process.env.RAZORPAY_KEY_ID });
     }
 
+    if (path === "/api/register-user" && method === "POST") {
+      const uid = await verifyUser(req as any);
+      const account = await admin.auth().getUser(uid);
+      const ref = adminDb.collection("users").doc(uid);
+      await adminDb.runTransaction(async tx => {
+        const existing = await tx.get(ref);
+        if (!existing.exists) tx.create(ref, {uid, name:account.displayName || "", email:account.email || "", photoURL:account.photoURL || "", createdAt:admin.firestore.FieldValue.serverTimestamp()});
+      });
+      return res.json({success:true});
+    }
+
     if (path === "/api/check-user" && method === "GET") {
       const uid = await verifyUser(req as any);
       const userDoc = await adminDb.collection("users").doc(uid).get();

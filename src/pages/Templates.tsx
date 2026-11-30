@@ -207,12 +207,12 @@ export default function TemplatesPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.1 }}
                 className={`group relative overflow-hidden rounded-[32px] shadow-xl cursor-pointer transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl ${isLoading ? "pointer-events-none opacity-70" : ""}`}
-                onClick={() => handleTemplateClick(tpl.id)}
+                onClick={() => navigate(`/preview/${tpl.id}`)}
               >
                 <div className="relative aspect-[3/4] overflow-hidden bg-editorial-bg">
                   {/* Fallback & Background Image while iframe loads */}
                   <img
-                    src={tpl.thumbnail || tpl.previewImage || "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&q=80&w=800"}
+                    src={tpl.thumbnail || tpl.previewImage || "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(8).jpg"}
                     alt={tpl.name}
                     className="w-full h-full object-cover transition-opacity duration-1000 opacity-20 group-hover:opacity-40"
                     loading="lazy"
@@ -221,7 +221,7 @@ export default function TemplatesPage() {
                   {/* Live Preview Iframe */}
                   <div className="absolute inset-0 pointer-events-none">
                     <iframe
-                      src={`/preview/${tpl.id}`}
+                      src={`/preview/${tpl.id}?embed=1`}
                       className="absolute top-0 left-0 w-[300%] h-[300%] scale-[0.3333] origin-top-left transition-transform duration-700 group-hover:scale-[0.35]"
                       loading="lazy"
                       title={tpl.name}

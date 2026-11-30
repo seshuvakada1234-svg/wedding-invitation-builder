@@ -4,18 +4,18 @@
  */
 
 import React, { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import { Heart } from "lucide-react";
 import { motion } from "motion/react";
 import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
-import { doc, setDoc, getDoc, serverTimestamp } from "firebase/firestore";
-import { auth, db } from "../lib/firebase"; // adjust path as needed
+import { auth } from "../lib/firebase"; // adjust path as needed
 import { getUserRole } from "../lib/clientAuth";
 import toast from "react-hot-toast";
 import SEO from "../components/SEO";
 
 export default function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [isLoading, setIsLoading] = useState(false);
 
   const handleGoogleLogin = async () => {
@@ -27,25 +27,16 @@ export default function Login() {
       const result = await signInWithPopup(auth, provider);
       const user = result.user;
 
-      // Auto-create user document in Firestore on first login
-      const userRef = doc(db, "users", user.uid);
-      const userSnap = await getDoc(userRef);
-
-      if (!userSnap.exists()) {
-        await setDoc(userRef, {
-          uid: user.uid,
-          name: user.displayName ?? "",
-          email: user.email ?? "",
-          photoURL: user.photoURL ?? "",
-          createdAt: serverTimestamp(),
-        });
-      }
-
+      const token = await user.getIdToken();
+      const response = await fetch("/api/register-user", {method:"POST",headers:{Authorization:`Bearer ${token}`}});
+      if (!response.ok) throw new Error("Unable to initialise your account. Please try again.");
       toast.success("Welcome back!");
 
       // Role-based redirect
       const role = getUserRole(user.email ?? "");
-      navigate(role === "admin" ? "/admin" : "/dashboard");
+      const from = location.state?.from;
+      const safe = typeof from === "string" && /^\/(builder(?:\/[^?#]*)?|dashboard|activate\/[^?#]+)(?:\?[^#]*)?$/.test(from);
+      navigate(safe ? from : role === "admin" ? "/admin" : "/dashboard", {replace:true});
 
     } catch (error: any) {
       if (

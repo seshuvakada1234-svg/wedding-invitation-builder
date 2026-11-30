@@ -1,6 +1,6 @@
 // src/components/ProtectedRoute.tsx
 import React from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 interface Props {
@@ -12,6 +12,7 @@ export default function ProtectedRoute({
   children,
   requireAdmin = false,
 }: Props) {
+  const location = useLocation();
   const { user, role, loading } = useAuth();
 
   // Show spinner while Firebase restores session
@@ -31,7 +32,7 @@ export default function ProtectedRoute({
 
   // Not logged in → go to login
   if (!user) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   }
 
   // Logged in but not admin → go to dashboard
