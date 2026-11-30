@@ -249,12 +249,12 @@ export default function SouthIndiaTemplate({
   }, []);
 
   const galleryDefaults = [
-    "https://images.unsplash.com/photo-1544124499-58912cbddaad?w=600",
-    "https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=600",
-    "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600",
-    "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=600",
-    "https://images.unsplash.com/photo-1519741497674-611481863552?w=600",
-    "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=600",
+    "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(8).jpg",
+    "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(9).jpg",
+    "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(10).jpg",
+    "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(11).jpg",
+    "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(12).jpg",
+    "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(11).jpg",
   ];
 
   const gallery = galleryImages.length > 0 ? galleryImages : galleryDefaults;
@@ -557,7 +557,7 @@ export default function SouthIndiaTemplate({
               >
                 <div className="bg-white p-1.5 rounded-[18px] shadow-2xl w-[200px] h-[260px] hover:scale-105 transition-transform duration-500">
                   <TemplateImage 
-                    image={getActiveImage('hero-strip-1-top', galleryImages[0] || "https://images.unsplash.com/photo-1544124499-58912cbddaad?w=600")} 
+                    image={getActiveImage('hero-strip-1-top', galleryImages[0] || "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(8).jpg")} 
                     isEditable={isEditable}
                     onEdit={() => onEditImage?.('hero-strip-1-top')}
                     onImageChange={(file) => handleLocalImageUpload('hero-strip-1-top', file)}
@@ -566,7 +566,7 @@ export default function SouthIndiaTemplate({
                 </div>
                 <div className="bg-white p-1.5 rounded-[18px] shadow-2xl w-[180px] h-[240px] ml-6 hover:scale-105 transition-transform duration-500">
                   <TemplateImage 
-                    image={getActiveImage('hero-strip-1-bottom', galleryImages[1] || "https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=600")} 
+                    image={getActiveImage('hero-strip-1-bottom', galleryImages[1] || "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(9).jpg")} 
                     isEditable={isEditable}
                     onEdit={() => onEditImage?.('hero-strip-1-bottom')}
                     onImageChange={(file) => handleLocalImageUpload('hero-strip-1-bottom', file)}
@@ -592,7 +592,7 @@ export default function SouthIndiaTemplate({
               >
                 <div className="bg-white p-1.5 rounded-[18px] shadow-2xl w-[220px] h-[300px] hover:scale-105 transition-transform duration-500">
                   <TemplateImage 
-                    image={getActiveImage('hero-strip-2-top', galleryImages[2] || "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600")} 
+                    image={getActiveImage('hero-strip-2-top', galleryImages[2] || "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(10).jpg")} 
                     isEditable={isEditable}
                     onEdit={() => onEditImage?.('hero-strip-2-top')}
                     onImageChange={(file) => handleLocalImageUpload('hero-strip-2-top', file)}
@@ -601,7 +601,7 @@ export default function SouthIndiaTemplate({
                 </div>
                 <div className="bg-white p-1.5 rounded-[18px] shadow-2xl w-[200px] h-[260px] -ml-4 hover:scale-105 transition-transform duration-500">
                   <TemplateImage 
-                    image={getActiveImage('hero-strip-2-bottom', galleryImages[3] || "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=600")} 
+                    image={getActiveImage('hero-strip-2-bottom', galleryImages[3] || "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(11).jpg")} 
                     isEditable={isEditable}
                     onEdit={() => onEditImage?.('hero-strip-2-bottom')}
                     onImageChange={(file) => handleLocalImageUpload('hero-strip-2-bottom', file)}
@@ -627,7 +627,7 @@ export default function SouthIndiaTemplate({
               >
                 <div className="bg-white p-1.5 rounded-[18px] shadow-2xl w-[190px] h-[250px] hover:scale-105 transition-transform duration-500">
                   <TemplateImage 
-                    image={getActiveImage('hero-strip-3-top', galleryImages[4] || "https://images.unsplash.com/photo-1519741497674-611481863552?w=600")} 
+                    image={getActiveImage('hero-strip-3-top', galleryImages[4] || "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(12).jpg")} 
                     isEditable={isEditable}
                     onEdit={() => onEditImage?.('hero-strip-3-top')}
                     onImageChange={(file) => handleLocalImageUpload('hero-strip-3-top', file)}
@@ -636,7 +636,7 @@ export default function SouthIndiaTemplate({
                 </div>
                 <div className="bg-white p-1.5 rounded-[18px] shadow-2xl w-[170px] h-[220px] ml-8 hover:scale-105 transition-transform duration-500">
                   <TemplateImage 
-                    image={getActiveImage('hero-strip-3-bottom', galleryImages[5] || "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=600")} 
+                    image={getActiveImage('hero-strip-3-bottom', galleryImages[5] || "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(11).jpg")} 
                     isEditable={isEditable}
                     onEdit={() => onEditImage?.('hero-strip-3-bottom')}
                     onImageChange={(file) => handleLocalImageUpload('hero-strip-3-bottom', file)}
@@ -838,7 +838,7 @@ export default function SouthIndiaTemplate({
                         className="rounded-[30px] overflow-hidden border border-yellow-300/20 shadow-[0_20px_60px_rgba(0,0,0,0.4)] group"
                       >
                         <TemplateImage
-                          image={getActiveImage('event-0-image-0', events[0].image || "https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=1000")}
+                          image={getActiveImage('event-0-image-0', events[0].image || "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(8).jpg")}
                           isEditable={isEditable}
                           onEdit={() => onEditImage?.('event-0-image-0')}
                           onImageChange={(file) => handleLocalImageUpload('event-0-image-0', file)}
@@ -851,7 +851,7 @@ export default function SouthIndiaTemplate({
                         className="rounded-[30px] overflow-hidden border border-yellow-300/20 shadow-[0_20px_60px_rgba(0,0,0,0.4)] group"
                       >
                         <TemplateImage
-                          image={getActiveImage('event-0-image-1', galleryImages[7] || "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=800")}
+                          image={getActiveImage('event-0-image-1', galleryImages[7] || "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(9).jpg")}
                           isEditable={isEditable}
                           onEdit={() => onEditImage?.('event-0-image-1')}
                           onImageChange={(file) => handleLocalImageUpload('event-0-image-1', file)}
@@ -867,7 +867,7 @@ export default function SouthIndiaTemplate({
                         className="rounded-[30px] overflow-hidden border border-yellow-300/20 shadow-[0_20px_60px_rgba(0,0,0,0.4)] group"
                       >
                         <TemplateImage
-                          image={getActiveImage('event-0-image-2', galleryImages[8] || "https://images.unsplash.com/photo-1519741497674-611481863552?w=1000")}
+                          image={getActiveImage('event-0-image-2', galleryImages[8] || "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(10).jpg")}
                           isEditable={isEditable}
                           onEdit={() => onEditImage?.('event-0-image-2')}
                           onImageChange={(file) => handleLocalImageUpload('event-0-image-2', file)}
@@ -880,7 +880,7 @@ export default function SouthIndiaTemplate({
                         className="rounded-[30px] overflow-hidden border border-yellow-300/20 shadow-[0_20px_60px_rgba(0,0,0,0.4)] group"
                       >
                         <TemplateImage
-                          image={getActiveImage('event-0-image-3', galleryImages[9] || "https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?w=800")}
+                          image={getActiveImage('event-0-image-3', galleryImages[9] || "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(11).jpg")}
                           isEditable={isEditable}
                           onEdit={() => onEditImage?.('event-0-image-3')}
                           onImageChange={(file) => handleLocalImageUpload('event-0-image-3', file)}
@@ -967,7 +967,7 @@ export default function SouthIndiaTemplate({
                       className="rounded-[32px] overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.45)] border border-emerald-400/10 h-[320px] md:h-[450px]"
                     >
                       <TemplateImage
-                        image={getActiveImage('event-1-image-0', events[1].image || "https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?w=1000")}
+                        image={getActiveImage('event-1-image-0', events[1].image || "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(12).jpg")}
                         isEditable={isEditable}
                         onEdit={() => onEditImage?.('event-1-image-0')}
                         onImageChange={(file) => handleLocalImageUpload('event-1-image-0', file)}
@@ -980,7 +980,7 @@ export default function SouthIndiaTemplate({
                       className="rounded-[32px] overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.45)] border border-emerald-400/10 h-[420px] md:h-[550px]"
                     >
                       <TemplateImage
-                        image={getActiveImage('event-1-image-1', galleryImages[10] || "https://images.unsplash.com/photo-1544124499-58912cbddaad?w=800")}
+                        image={getActiveImage('event-1-image-1', galleryImages[10] || "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(8).jpg")}
                         isEditable={isEditable}
                         onEdit={() => onEditImage?.('event-1-image-1')}
                         onImageChange={(file) => handleLocalImageUpload('event-1-image-1', file)}
@@ -993,7 +993,7 @@ export default function SouthIndiaTemplate({
                       className="rounded-[32px] overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.45)] border border-emerald-400/10 h-[240px] md:h-[350px] -mt-16 md:-mt-32"
                     >
                       <TemplateImage
-                        image={getActiveImage('event-1-image-2', galleryImages[11] || "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=1000")}
+                        image={getActiveImage('event-1-image-2', galleryImages[11] || "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(9).jpg")}
                         isEditable={isEditable}
                         onEdit={() => onEditImage?.('event-1-image-2')}
                         onImageChange={(file) => handleLocalImageUpload('event-1-image-2', file)}
@@ -1006,7 +1006,7 @@ export default function SouthIndiaTemplate({
                       className="rounded-[32px] overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.45)] border border-emerald-400/10 h-[300px] md:h-[400px] -mt-8 md:-mt-16"
                     >
                       <TemplateImage
-                        image={getActiveImage('event-1-image-3', galleryImages[12] || "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=800")}
+                        image={getActiveImage('event-1-image-3', galleryImages[12] || "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(9).jpg")}
                         isEditable={isEditable}
                         onEdit={() => onEditImage?.('event-1-image-3')}
                         onImageChange={(file) => handleLocalImageUpload('event-1-image-3', file)}
@@ -1081,7 +1081,7 @@ export default function SouthIndiaTemplate({
                 <div className="grid grid-cols-12 gap-4">
                   <div className="col-span-12 md:col-span-7">
                     <TemplateImage 
-                      image={getActiveImage('event-2-image-0', events[2].image || "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=1000")} 
+                      image={getActiveImage('event-2-image-0', events[2].image || "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(10).jpg")} 
                       isEditable={isEditable}
                       onEdit={() => onEditImage?.('event-2-image-0')}
                       onImageChange={(file) => handleLocalImageUpload('event-2-image-0', file)}
@@ -1090,14 +1090,14 @@ export default function SouthIndiaTemplate({
                   </div>
                   <div className="col-span-12 md:col-span-5 grid gap-4">
                     <TemplateImage 
-                      image={getActiveImage('event-2-image-1', galleryImages[13] || "https://images.unsplash.com/photo-1519741497674-611481863552?w=800")} 
+                      image={getActiveImage('event-2-image-1', galleryImages[13] || "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(11).jpg")} 
                       isEditable={isEditable}
                       onEdit={() => onEditImage?.('event-2-image-1')}
                       onImageChange={(file) => handleLocalImageUpload('event-2-image-1', file)}
                       className="rounded-[40px] h-[140px] md:h-[242px] w-full shadow-2xl border-2 border-red-500/20" 
                     />
                     <TemplateImage 
-                      image={getActiveImage('event-2-image-2', galleryImages[14] || "https://images.unsplash.com/photo-1587271407850-8d438ca9fdf2?w=800")} 
+                      image={getActiveImage('event-2-image-2', galleryImages[14] || "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(12).jpg")} 
                       isEditable={isEditable}
                       onEdit={() => onEditImage?.('event-2-image-2')}
                       onImageChange={(file) => handleLocalImageUpload('event-2-image-2', file)}
