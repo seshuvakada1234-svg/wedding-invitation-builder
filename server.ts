@@ -821,6 +821,13 @@ async function startServer() {
         return res.status(402).json({ success: false, error: "paymentRequired" });
       }
 
+      const ownedInvite = await db.collection("invites").doc(id).get();
+      if (ownedInvite.exists && ownedInvite.data()?.userId !== tokenUserId) {
+        return res.status(403).json({ success: false, error: "FORBIDDEN" });
+      }
+      if (ownedInvite.exists && (ownedInvite.data()?.status === "live" || ownedInvite.data()?.published === true)) {
+        return res.status(402).json({ success: false, error: "Redeploy payment required" });
+      }
       const sanitizedData = sanitizeFirestoreData(normalizeInvitationImages(data));
       const draftData = sanitizedData.draftData || sanitizedData;
       
@@ -865,42 +872,8 @@ async function startServer() {
   });
 
   // ── Redeploy (Paid Update) ──────────────────────────────────────────────────
-  app.post("/api/redeploy", async (req, res) => {
-    console.log("Redeploy request received");
-    try {
-      const tokenUserId = await verifyUser(req);
-      const { id } = req.body;
-      if (!id) return res.status(400).json({ success: false, error: "ID required" });
-
-      const db = getAdminDb();
-      if (!db) return res.status(503).json({ success: false, error: "DB error" });
-      
-      const inviteRef = db.collection("invites").doc(id);
-      const inviteSnap = await inviteRef.get();
-      const inviteData = inviteSnap.data();
-
-      if (!inviteData || inviteData.userId !== tokenUserId) {
-        return res.status(403).json({ success: false, error: "Unauthorized" });
-      }
-
-      const latestDraft = inviteData.draftData;
-      await inviteRef.update({
-        publishedData: latestDraft,
-        hasUnpublishedChanges: false,
-        redeployAt: admin.firestore.FieldValue.serverTimestamp(),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-      });
-
-      const updatedSnap = await inviteRef.get();
-      if (updatedSnap.exists) {
-        await syncAdminImages(db, id, updatedSnap.data(), "redeploy");
-      }
-
-      res.json({ success: true });
-    } catch (error: any) {
-      console.error("Redeploy error:", error);
-      res.status(500).json({ success: false, error: error.message });
-    }
+  app.post("/api/redeploy", async (_req, res) => {
+    res.status(402).json({ success: false, error: "Payment verification required" });
   });
 
   // ── Create Redeploy Order (₹99) ──────────────────────────────────────────────
