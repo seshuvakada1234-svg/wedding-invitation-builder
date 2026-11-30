@@ -32,6 +32,10 @@ export interface TemplateDraft {
   location: string;
   coverImage?: string | EditableImage;
   coverImageKey?: string;
+  storyImage?: string;
+  invitationImage?: string;
+  introVideoUrl?: string;
+  heroVideoUrl?: string;
   heroImage?: string | EditableImage;
   backgroundImage?: string | EditableImage;
   introImage?: string | EditableImage;

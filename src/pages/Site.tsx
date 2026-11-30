@@ -115,6 +115,11 @@ export default function Site() {
         googleMapsEmbedUrl={d.googleMapsLink}
         coordinates={d.coordinates}
         story={d.story}
+        storyImage={d.storyImage}
+        invitationImage={d.invitationImage}
+        introVideoUrl={d.introVideoUrl}
+        heroVideoUrl={d.heroVideoUrl}
+        draftData={d}
         enable3D={d.enable3D}
         enableEnvelope={d.enableEnvelope}
         coverImage={typeof d.coverImage === 'string' ? d.coverImage : (d.coverImage?.url || "")}

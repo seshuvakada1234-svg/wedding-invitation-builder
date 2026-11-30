@@ -617,7 +617,7 @@ const InvitationMessage = ({ brideName, groomName, date, weddingTime, location }
 );
 
 // ─── OUR STORY ─────────────────────────────────────────────────────────────
-const OurStory = ({ brideName, groomName, story, isEditable, onImageEdit }: any) => {
+const OurStory = ({ brideName, groomName, story, storyImage, isEditable, onImageEdit }: any) => {
   const milestones: MilestoneData[] = [
     { date: 'July 2021', title: 'We Met', text: `A chance encounter at a friend's dinner party in Mumbai turned into a conversation that lasted hours.` },
     { date: 'Dec 2023', title: 'The Proposal', text: `Under a canopy of fairy lights in Jaipur, ${groomName} got down on one knee and changed their lives forever.` },
@@ -633,7 +633,7 @@ const OurStory = ({ brideName, groomName, story, isEditable, onImageEdit }: any)
             <div className="relative max-w-full sm:max-w-sm mx-auto">
               {/* FIX: responsive aspect ratio to avoid excessively tall images on mobile */}
               <div className="si-wrap rounded-2xl sm:rounded-3xl aspect-video sm:aspect-[4/5] shadow-xl w-full">
-                <TemplateImage image="https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(10).jpg"
+                <TemplateImage image={storyImage || "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(10).jpg"}
                   alt="A love story" className="w-full h-full object-cover"
                   isEditable={isEditable} onEdit={() => onImageEdit?.("story")} />
                 <div className="si-depth" />

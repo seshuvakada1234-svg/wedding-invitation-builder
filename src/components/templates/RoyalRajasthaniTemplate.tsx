@@ -638,7 +638,7 @@ export default function RoyalRajasthaniTemplate(props: RoyalRajasthaniTemplatePr
             >
               <div className="relative aspect-[3/4] overflow-hidden shadow-[0_30px_60px_rgba(62,26,22,0.28)]">
                 <TemplateImage
-                  image={coverImage}
+                  image={getImageSrc(draftData.invitationImage, coverImage)}
                   alt="Royal Wedding"
                   className="w-full h-full object-cover"
                   isEditable={props.isEditable}
