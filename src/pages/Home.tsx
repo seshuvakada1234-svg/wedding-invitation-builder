@@ -15,15 +15,6 @@ const features = [
   { icon: Share2, title: "Share with loved ones", description: "Send your published invitation link through WhatsApp or messages." },
 ];
 
-const cardPalette: Record<string, [string,string,string]> = {
-  "royal-emerald":["#dce8db","#123e32","#e8ce88"],
-  "royal-wedding":["#f0dfce","#8c3542","#ffe4b2"],
-  "kerala-envelope-reveal":["#eee5d0","#fff8e7","#80602d"],
-  "housewarming-south":["#e6ead7","#31513b","#f6dfa0"],
-  "south-india":["#e9dfee","#68517c","#fff0dc"],
-  "royal-heritage":["#f1dfc7","#70442d","#ffe0a3"],
-  "royal-rajasthani":["#eed6d6","#65132b","#f1d084"],
-};
 const steps = [
   ["Choose a design", "Explore the collection and select a template for your celebration."],
   ["Make it yours", "Add your names, photographs, event details and personal touches."],
@@ -69,12 +60,9 @@ export default function Home() {
       <section id="collection" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-16 sm:px-8 md:py-24">
         <div className="mb-9 text-center"><p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-[#70283c]">The invitation collection</p><h2 className="font-serif text-4xl sm:text-6xl">Find a design that feels like you.</h2><p className="mt-4 text-[#69594f]">Explore the collection and open a live preview before choosing.</p></div>
         <div className="mb-8 flex flex-wrap justify-center gap-2" aria-label="Filter templates">{categories.map(c=><button type="button" key={c} aria-pressed={filter===c} onClick={()=>setFilter(c)} className={`rounded-full border px-5 py-3 text-sm transition ${filter===c?"border-[#70283c] bg-[#70283c] text-white":"border-[#d8c4ab] bg-white text-[#70283c] hover:bg-[#f5ecdf]"}`}>{c}</button>)}</div>
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{visible.map(item=><article key={item.id} className="group overflow-hidden rounded-2xl border border-[#e7d9c7] bg-white"><Link to={`/preview/${item.id}`} className="relative block overflow-hidden bg-[#e7d9c7]"><div className="aspect-[4/3] w-full p-5 sm:p-7 flex items-center justify-center" style={{background:cardPalette[item.id]?.[0] || "#f3e5cf"}}>
-          <div className="relative flex h-full w-full max-w-[220px] flex-col items-center justify-center rounded-t-[45%] border-2 px-3 py-4 text-center shadow-lg transition-transform duration-500 motion-safe:group-hover:scale-105" style={{background:cardPalette[item.id]?.[1] || "#70283c",color:cardPalette[item.id]?.[2] || "#f5d99b",borderColor:cardPalette[item.id]?.[2] || "#f5d99b"}}>
-            <span aria-hidden="true" className="text-xl">✦</span>
-            <span className="mt-2 text-[9px] uppercase tracking-widest">{item.id==="housewarming-south"?"Griha Pravesh":"Together with our families"}</span>
-            <span className="mt-2 font-serif text-base leading-tight sm:text-xl">{item.id==="housewarming-south"?"Our New Home":item.name}</span>
-            <span aria-hidden="true" className="mt-2 text-lg">❦</span>
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{visible.map(item=><article key={item.id} className="group overflow-hidden rounded-2xl border border-[#e7d9c7] bg-white"><Link to={`/preview/${item.id}`} className="relative block overflow-hidden bg-[#e7d9c7]"><div className="flex aspect-[4/5] w-full items-center justify-center bg-[#efe4d5] p-3 sm:p-5">
+          <div className="relative h-full aspect-[390/694] max-w-full overflow-hidden rounded-xl border-[3px] border-[#372a25] bg-[#fffaf2] shadow-lg" style={{containerType:"inline-size"}}>
+            <iframe title={item.name+" invitation preview"} src={`/preview/${item.id}`} loading="lazy" tabIndex={-1} aria-hidden="true" className="pointer-events-none absolute left-0 top-0 border-0" style={{width:390,height:694,transform:"scale(calc(100cqw / 390px))",transformOrigin:"top left"}}/>
           </div>
         </div><span className="absolute bottom-3 right-3 rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#70283c]">Live preview ↗</span></Link><div className="p-5"><p className="text-xs uppercase tracking-widest text-[#70283c]">{categoryOf(item.id)}</p><h3 className="mt-2 font-serif text-2xl">{item.name}</h3><div className="mt-5 flex flex-wrap items-center justify-between gap-3"><Link to="/templates" className="text-sm font-semibold text-[#70283c] underline underline-offset-4">Choose a template</Link>{typeof settings[item.id]?.publishPrice==="number"&&<span className="text-sm font-semibold">₹{settings[item.id].publishPrice!.toLocaleString("en-IN")}</span>}</div></div></article>)}</div>
         {visible.length===0&&<p className="py-10 text-center">No templates in this collection yet.</p>}
