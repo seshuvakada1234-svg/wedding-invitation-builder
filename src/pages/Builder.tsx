@@ -55,7 +55,7 @@ import ImageItem from "../components/ImageItem";
 import { safeJsonStringify } from "../lib/stringUtils";
 
 import { useEditorStore } from "../store/useEditorStore";
-import * as Accordion from "@radix-ui/react-accordion";
+
 import * as Tabs from "@radix-ui/react-tabs";
 import { CoupleIdentity } from "../components/editor/CoupleIdentity";
 import { HeroEditor } from "../components/editor/HeroEditor";
@@ -348,6 +348,8 @@ export default function Builder() {
   const [publishedInviteId, setPublishedInviteId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [isPreviewMode, setIsPreviewMode] = useState(false);
+  const [wizardStep, setWizardStep] = useState(0);
+  const [mediaBusy, setMediaBusy] = useState(false);
   const [compactTab, setCompactTab] = useState<"edit" | "preview">("edit");
   const [viewDevice, setViewDevice] = useState<"desktop" | "tablet" | "mobile">("desktop");
 
@@ -1778,168 +1780,30 @@ export default function Builder() {
 
             {/* CMS Sections */}
             <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-4 lg:px-6 py-5 space-y-6 custom-scrollbar [&_input]:max-w-full [&_textarea]:max-w-full [&_select]:max-w-full [&_input]:text-base [&_textarea]:text-base [&_select]:text-base lg:[&_input]:text-sm lg:[&_textarea]:text-sm lg:[&_select]:text-sm">
-              <Accordion.Root type="single" defaultValue="identity" collapsible className="space-y-4">
-                <Accordion.Item value="identity" className="border-b border-gray-50 pb-4">
-                  <Accordion.Header className="flex">
-                    <Accordion.Trigger className="flex-1 flex items-center justify-between py-2 text-left group">
-                      <div className="flex items-center gap-3">
-                        <div className="p-2 bg-pink-50 rounded-lg group-hover:bg-pink-100 transition-colors">
-                           <User className="w-4 h-4 text-pink-600" />
-                        </div>
-                        <span className="text-xs font-bold uppercase tracking-widest text-gray-700">Couple Identity</span>
-                      </div>
-                      <ChevronDown className="w-4 h-4 text-gray-300 transition-transform duration-300 group-data-[state=open]:rotate-180" />
-                    </Accordion.Trigger>
-                  </Accordion.Header>
-                  <Accordion.Content className="pt-4 animate-in fade-in slide-in-from-top-1 duration-300">
-                    <CoupleIdentity />
-                  </Accordion.Content>
-                </Accordion.Item>
-
-                <Accordion.Item value="hero" className="border-b border-gray-50 pb-4">
-                  <Accordion.Header className="flex">
-                    <Accordion.Trigger className="flex-1 flex items-center justify-between py-2 text-left group">
-                      <div className="flex items-center gap-3">
-                        <div className="p-2 bg-purple-50 rounded-lg group-hover:bg-purple-100 transition-colors">
-                           <Sparkles className="w-4 h-4 text-purple-600" />
-                        </div>
-                        <span className="text-xs font-bold uppercase tracking-widest text-gray-700">Hero Section</span>
-                      </div>
-                      <ChevronDown className="w-4 h-4 text-gray-300 transition-transform duration-300 group-data-[state=open]:rotate-180" />
-                    </Accordion.Trigger>
-                  </Accordion.Header>
-                  <Accordion.Content className="pt-4">
-                    <HeroEditor />
-                  </Accordion.Content>
-                </Accordion.Item>
-
-                <Accordion.Item value="itinerary" className="border-b border-gray-50 pb-4">
-                  <Accordion.Header className="flex">
-                    <Accordion.Trigger className="flex-1 flex items-center justify-between py-2 text-left group">
-                      <div className="flex items-center gap-3">
-                        <div className="p-2 bg-blue-50 rounded-lg group-hover:bg-blue-100 transition-colors">
-                           <Calendar className="w-4 h-4 text-blue-600" />
-                        </div>
-                        <span className="text-xs font-bold uppercase tracking-widest text-gray-700">Itinerary</span>
-                      </div>
-                      <ChevronDown className="w-4 h-4 text-gray-300 transition-transform duration-300 group-data-[state=open]:rotate-180" />
-                    </Accordion.Trigger>
-                  </Accordion.Header>
-                  <Accordion.Content className="pt-4">
-                    <EventBuilder />
-                  </Accordion.Content>
-                </Accordion.Item>
-
-                <Accordion.Item value="gallery" className="border-b border-gray-50 pb-4">
-                  <Accordion.Header className="flex">
-                    <Accordion.Trigger className="flex-1 flex items-center justify-between py-2 text-left group">
-                      <div className="flex items-center gap-3">
-                        <div className="p-2 bg-emerald-50 rounded-lg group-hover:bg-emerald-100 transition-colors">
-                           <Images className="w-4 h-4 text-emerald-600" />
-                        </div>
-                        <span className="text-xs font-bold uppercase tracking-widest text-gray-700">Gallery</span>
-                      </div>
-                      <ChevronDown className="w-4 h-4 text-gray-300 transition-transform duration-300 group-data-[state=open]:rotate-180" />
-                    </Accordion.Trigger>
-                  </Accordion.Header>
-                  <Accordion.Content className="pt-4">
-                    <GalleryManager />
-                  </Accordion.Content>
-                </Accordion.Item>
-
-                <Accordion.Item value="theme" className="border-b border-gray-50 pb-4">
-                  <Accordion.Header className="flex">
-                    <Accordion.Trigger className="flex-1 flex items-center justify-between py-2 text-left group">
-                      <div className="flex items-center gap-3">
-                        <div className="p-2 bg-amber-50 rounded-lg group-hover:bg-amber-100 transition-colors">
-                           <Palette className="w-4 h-4 text-amber-600" />
-                        </div>
-                        <span className="text-xs font-bold uppercase tracking-widest text-gray-700">Theme & Style</span>
-                      </div>
-                      <ChevronDown className="w-4 h-4 text-gray-300 transition-transform duration-300 group-data-[state=open]:rotate-180" />
-                    </Accordion.Trigger>
-                  </Accordion.Header>
-                  <Accordion.Content className="pt-4">
-                    <ThemeCustomizer />
-                  </Accordion.Content>
-                </Accordion.Item>
-
-                <Accordion.Item value="music" className="border-b border-gray-50 pb-4">
-                  <Accordion.Header className="flex">
-                    <Accordion.Trigger className="flex-1 flex items-center justify-between py-2 text-left group">
-                      <div className="flex items-center gap-3">
-                        <div className="p-2 bg-orange-50 rounded-lg group-hover:bg-orange-100 transition-colors">
-                           <RefreshCcw className="w-4 h-4 text-orange-600" />
-                        </div>
-                        <span className="text-xs font-bold uppercase tracking-widest text-gray-700">Music Assets</span>
-                      </div>
-                      <ChevronDown className="w-4 h-4 text-gray-300 transition-transform duration-300 group-data-[state=open]:rotate-180" />
-                    </Accordion.Trigger>
-                  </Accordion.Header>
-                  <Accordion.Content className="pt-4">
-                    <MusicSettings />
-                  </Accordion.Content>
-                </Accordion.Item>
-
-                <Accordion.Item value="rsvp" className="border-b border-gray-50 pb-4">
-                  <Accordion.Header className="flex">
-                    <Accordion.Trigger className="flex-1 flex items-center justify-between py-2 text-left group">
-                      <div className="flex items-center gap-3">
-                        <div className="p-2 bg-cyan-50 rounded-lg group-hover:bg-cyan-100 transition-colors">
-                           <Send className="w-4 h-4 text-cyan-600" />
-                        </div>
-                        <span className="text-xs font-bold uppercase tracking-widest text-gray-700">RSVP & Contact</span>
-                      </div>
-                      <ChevronDown className="w-4 h-4 text-gray-300 transition-transform duration-300 group-data-[state=open]:rotate-180" />
-                    </Accordion.Trigger>
-                  </Accordion.Header>
-                  <Accordion.Content className="pt-4">
-                    <RSVPContact />
-                  </Accordion.Content>
-                </Accordion.Item>
-
-                <Accordion.Item value="countdown" className="border-b border-gray-50 pb-4">
-                  <Accordion.Header className="flex">
-                    <Accordion.Trigger className="flex-1 flex items-center justify-between py-2 text-left group">
-                      <div className="flex items-center gap-3">
-                        <div className="p-2 bg-indigo-50 rounded-lg group-hover:bg-indigo-100 transition-colors">
-                           <Clock className="w-4 h-4 text-indigo-600" />
-                        </div>
-                        <span className="text-xs font-bold uppercase tracking-widest text-gray-700">Countdown</span>
-                      </div>
-                      <ChevronDown className="w-4 h-4 text-gray-300 transition-transform duration-300 group-data-[state=open]:rotate-180" />
-                    </Accordion.Trigger>
-                  </Accordion.Header>
-                  <Accordion.Content className="pt-4">
-                    <CountdownSettings />
-                  </Accordion.Content>
-                </Accordion.Item>
-
-                <Accordion.Item value="seo" className="pb-4">
-                  <Accordion.Header className="flex">
-                    <Accordion.Trigger className="flex-1 flex items-center justify-between py-2 text-left group">
-                      <div className="flex items-center gap-3">
-                        <div className="p-2 bg-slate-50 rounded-lg group-hover:bg-slate-100 transition-colors">
-                           <Globe className="w-4 h-4 text-slate-600" />
-                        </div>
-                        <span className="text-xs font-bold uppercase tracking-widest text-gray-700">SEO & Sharing</span>
-                      </div>
-                      <ChevronDown className="w-4 h-4 text-gray-300 transition-transform duration-300 group-data-[state=open]:rotate-180" />
-                    </Accordion.Trigger>
-                  </Accordion.Header>
-                  <Accordion.Content className="pt-4">
-                    <SEOSettings />
-                  </Accordion.Content>
-                </Accordion.Item>
-              </Accordion.Root>
+              <div className="space-y-4">
+                <div className="flex justify-between items-center text-sm font-semibold text-purple-700"><span>Step {wizardStep+1} of 10</span><span>{Math.round((wizardStep+1)*10)}%</span></div>
+                <div className="h-2 rounded-full bg-purple-100 overflow-hidden"><div className="h-full bg-purple-700 transition-all" style={{width: `${(wizardStep+1)*10}%`}} /></div>
+                <label className="block text-sm font-medium">Jump to step<select className="mt-1 w-full rounded-xl border border-gray-200 p-3 bg-white" value={wizardStep} onChange={e=>setWizardStep(Number(e.target.value))}>{["Couple & date","Cover photo & welcome","Events & venue","Photo gallery","Theme & style","Music","RSVP & contact","Countdown","Sharing","Review & publish"].map((label,i)=><option key={i} value={i}>{i+1}. {label}</option>)}</select></label>
+                {wizardStep===0 && <CoupleIdentity />}
+                {wizardStep===1 && <><div className="rounded-xl border border-purple-200 p-4 space-y-3"><h2 className="font-semibold">Upload cover photo</h2><p className="text-sm text-gray-600">Choose a JPG, PNG or WebP photo. Video backgrounds are not yet editable.</p><label className="block text-center rounded-xl bg-purple-700 text-white p-3 cursor-pointer">{mediaBusy?"Uploading…":"Choose cover photo"}<input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={mediaBusy} onChange={async e=>{const file=e.target.files?.[0];e.target.value="";if(!file)return;setMediaBusy(true);try{const result=await uploadImage(file,"HERO");setFormData(prev=>({...prev,coverImage:result.url,heroImage:result.url,coverImageKey:result.key}));toast.success("Cover photo uploaded");}catch(err){toast.error(err instanceof Error?err.message:"Upload failed");}finally{setMediaBusy(false);}}}/></label>{formData.coverImage && <img className="w-full max-h-48 object-cover rounded-lg" alt="Current cover" src={typeof formData.coverImage==="string"?formData.coverImage:formData.coverImage.url}/>}</div><HeroEditor /></>}
+                {wizardStep===2 && <EventBuilder />}
+                {wizardStep===3 && <><label className="block rounded-xl bg-purple-700 text-white p-3 text-center cursor-pointer">{mediaBusy?"Uploading…":"Upload gallery photos"}<input type="file" multiple accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={mediaBusy} onChange={async e=>{const files=Array.from(e.target.files||[]);e.target.value="";if(!files.length)return;setMediaBusy(true);try{for(const file of files){const result=await uploadImage(file,"GALLERY");setFormData(prev=>({...prev,galleryImages:[...(prev.galleryImages||[]),result.url]}));}toast.success("Gallery updated");}catch(err){toast.error(err instanceof Error?err.message:"Upload failed");}finally{setMediaBusy(false);}}}/></label><GalleryManager /></>}
+                {wizardStep===4 && <ThemeCustomizer />}
+                {wizardStep===5 && <MusicSettings />}
+                {wizardStep===6 && <RSVPContact />}
+                {wizardStep===7 && <CountdownSettings />}
+                {wizardStep===8 && <SEOSettings />}
+                {wizardStep===9 && <div className="rounded-xl border p-4 space-y-3"><h2 className="font-semibold">Review your invitation</h2><p className="text-sm">Check names, dates, venue and photos before publishing.</p><button type="button" className="w-full rounded-xl bg-purple-100 text-purple-800 p-3 font-semibold" onClick={()=>{setCompactTab("preview");setIsPreviewMode(true);}}>Open live preview</button></div>}
+              </div>
             </div>
 
             {/* Sidebar Actions */}
             <div className="p-3 lg:p-5 shrink-0 border-t border-gray-100 bg-white" style={{paddingBottom:"max(12px, env(safe-area-inset-bottom))"}}>
+               <div className="flex gap-2 mb-2"><button type="button" disabled={wizardStep===0||mediaBusy} onClick={()=>setWizardStep(i=>Math.max(0,i-1))} className="flex-1 border rounded-xl p-3 text-sm disabled:opacity-40">Previous</button><button type="button" disabled={wizardStep===9||mediaBusy} onClick={()=>setWizardStep(i=>Math.min(9,i+1))} className="flex-1 bg-purple-700 text-white rounded-xl p-3 text-sm disabled:opacity-40">Next step</button></div>
                <div className="flex gap-2">
                  <button
                    onClick={handleSaveDraft}
-                   disabled={isSavingDraft}
+                   disabled={isSavingDraft || mediaBusy}
                    className="flex-1 py-3 px-4 rounded-xl border border-gray-200 text-[10px] font-bold uppercase tracking-widest hover:bg-gray-50 transition-all flex items-center justify-center gap-2"
                  >
                    {isSavingDraft ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
@@ -1950,7 +1814,7 @@ export default function Builder() {
                     hasUnpublishedChanges ? (
                       <button
                         onClick={() => setShowRedeployModal(true)}
-                        disabled={isSaving || isCheckingPayment}
+                        disabled={isSaving || isCheckingPayment || mediaBusy}
                         className="flex-[2] py-3 px-4 rounded-xl bg-editorial-ink text-white text-[10px] font-bold uppercase tracking-widest hover:bg-black transition-all shadow-lg flex items-center justify-center gap-2"
                       >
                         {isSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Rocket className="w-3.5 h-3.5 text-editorial-accent" />}
@@ -1968,7 +1832,7 @@ export default function Builder() {
                   ) : (
                     <button
                       onClick={() => handleSave()}
-                      disabled={isSaving || isCheckingPayment}
+                      disabled={isSaving || isCheckingPayment || mediaBusy}
                       className="flex-[2] py-3 px-4 rounded-xl bg-purple-600 text-white text-[10px] font-bold uppercase tracking-widest hover:bg-purple-700 transition-all shadow-lg shadow-purple-200 flex items-center justify-center gap-2"
                     >
                       {isSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Rocket className="w-3.5 h-3.5" />}
@@ -2041,7 +1905,7 @@ export default function Builder() {
                   hasUnpublishedChanges ? (
                     <button
                       onClick={() => setShowRedeployModal(true)}
-                      disabled={isSaving || isCheckingPayment}
+                      disabled={isSaving || isCheckingPayment || mediaBusy}
                       className="bg-editorial-ink text-white px-3 sm:px-5 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-black transition-all shadow-lg disabled:opacity-50 flex items-center gap-2"
                     >
                       {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Rocket className="w-4 h-4 text-editorial-accent" />}
@@ -2059,7 +1923,7 @@ export default function Builder() {
                ) : (
                 <button
                    onClick={() => handleSave()}
-                   disabled={isSaving || isCheckingPayment}
+                   disabled={isSaving || isCheckingPayment || mediaBusy}
                    className="bg-purple-600 text-white px-3 sm:px-5 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-purple-700 transition-all shadow-lg shadow-purple-200 disabled:opacity-50 flex items-center gap-2"
                  >
                    {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Rocket className="w-4 h-4" />}
