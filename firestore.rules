@@ -61,7 +61,6 @@ service cloud.firestore {
         "events",
         "draftData",
         "templateDrafts",
-        "publishedData",
         "coupleNickname",
         "familyNames",
         "weddingHashtag",
@@ -105,8 +104,8 @@ service cloud.firestore {
       return isSignedIn()
         && resource.data.userId == request.auth.uid
         && request.resource.data.userId == resource.data.userId
-        && request.resource.data.diff(resource.data).changedKeys().hasOnly(clientEditableInviteFields())
-        && !request.resource.data.diff(resource.data).changedKeys().hasAny([
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(clientEditableInviteFields())
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
           "isPaid",
           "paymentId",
           "paymentStatus",
