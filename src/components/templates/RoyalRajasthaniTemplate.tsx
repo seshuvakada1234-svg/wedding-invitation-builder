@@ -17,7 +17,7 @@ import {
   ChevronDown
 } from "lucide-react";
 import { TemplateDraft, WeddingEvent, EditableImage } from "../../types";
-import CountdownTimer from "../CountdownTimer";
+
 import TemplateImage from "../TemplateImage";
   
 export interface RoyalRajasthaniTemplateProps extends Partial<TemplateDraft> {  
@@ -390,7 +390,27 @@ export default function RoyalRajasthaniTemplate(props: RoyalRajasthaniTemplatePr
   );  
   const whatsappUrl = `https://wa.me/${cleanPhone}?text=${whatsappMessage}`;  
   
-  const countdownTarget = draftData.countdownDate || `${weddingDate}T${weddingTime}:00`;  
+  // Indian wedding times are interpreted in IST, independent of guest location.
+  const rawCountdown = draftData.countdownDate || `${weddingDate}T${weddingTime}`;
+  const countdownTarget = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(rawCountdown)
+    ? `${rawCountdown}+05:30`
+    : /^\d{4}-\d{2}-\d{2}$/.test(rawCountdown)
+      ? `${rawCountdown}T00:00:00+05:30`
+      : rawCountdown;
+  const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
+  useEffect(() => {
+    const target = Date.parse(countdownTarget);
+    const tick = () => setRemainingSeconds(Number.isFinite(target) ? Math.max(0, Math.ceil((target - Date.now()) / 1000)) : null);
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, [countdownTarget]);
+  const liveCountdown = remainingSeconds === null ? null : [
+    ["Days", Math.floor(remainingSeconds / 86400)],
+    ["Hours", Math.floor(remainingSeconds / 3600) % 24],
+    ["Minutes", Math.floor(remainingSeconds / 60) % 60],
+    ["Seconds", remainingSeconds % 60],
+  ] as const;  
   
   const handleShare = () => {  
     if (navigator.share) {  
@@ -675,10 +695,17 @@ export default function RoyalRajasthaniTemplate(props: RoyalRajasthaniTemplatePr
             <p className="text-[11px] tracking-[0.45em] uppercase text-[#F7D681] font-semibold mb-4">
               Counting Down to Forever
             </p>
-            <CountdownTimer   
-              targetDate={countdownTarget}  
-              className="text-white"  
-            />  
+            {liveCountdown ? (
+              <div role="timer" aria-label="Time remaining until the wedding" className="mx-auto grid max-w-xl grid-cols-4 gap-2 sm:gap-4">
+                {liveCountdown.map(([label, value]) => (
+                  <div key={label} className="min-w-0 rounded-xl border border-[#F1D084]/50 bg-[#350b18]/70 px-1 py-4 sm:px-4 sm:py-6 shadow-lg">
+                    <span className="block font-serif text-2xl sm:text-5xl tabular-nums text-[#F7D681]">{String(value).padStart(2, "0")}</span>
+                    <span className="mt-2 block text-[9px] sm:text-xs uppercase tracking-wide text-white">{label}</span>
+                  </div>
+                ))}
+              </div>
+            ) : <p className="text-white">Wedding countdown date unavailable</p>}
+            {remainingSeconds === 0 && <p className="mt-5 font-serif text-xl text-[#F7D681]">The celebration has arrived!</p>}  
           </motion.div>  
         </div>  
       </section>  
