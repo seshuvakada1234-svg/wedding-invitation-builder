@@ -650,7 +650,7 @@ export default function RoyalEmeraldTemplate({
                       </div>
                       <div className="flex items-center justify-center gap-2">
                         <Clock size={13} className="text-[#d4af37]" />
-                        <span>{event.time ? formatWeddingTime(event.time) : formatWeddingTime(weddingTime)} IST</span>
+                        <span>{formatWeddingTime(event.time)}</span>
                       </div>
                       <div className="flex items-center justify-center gap-2 px-4 max-w-[260px] mx-auto text-center">
                         <span className="text-[#d4af37] shrink-0">📍</span>

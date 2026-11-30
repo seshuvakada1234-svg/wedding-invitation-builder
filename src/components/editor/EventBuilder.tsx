@@ -4,7 +4,8 @@ import { EditorSection, EditorField, EditorInput } from './EditorUI';
 import { Calendar, Clock, MapPin, Plus, Trash2, ChevronDown, ChevronUp, Image as ImageIcon } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
-export const EventBuilder = () => {
+export const EventBuilder = ({onUpload, uploading = false}: {onUpload?: (file: File)=>Promise<string>; uploading?: boolean}) => {
+  const [uploadError,setUploadError] = React.useState("");
   const { formData, updateEvent, addEvent, removeEvent } = useEditorStore();
   const [expandedIndex, setExpandedIndex] = React.useState<number | null>(0);
 
@@ -36,7 +37,7 @@ export const EventBuilder = () => {
                 </div>
                 <div className="flex items-center gap-2">
                   <button
-                    onClick={(e) => { e.stopPropagation(); removeEvent(idx); }}
+                    disabled={uploading} onClick={(e) => { e.stopPropagation(); removeEvent(idx); }}
                     className="p-1.5 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all opacity-0 group-hover:opacity-100"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -53,6 +54,12 @@ export const EventBuilder = () => {
                     exit={{ height: 0, opacity: 0 }}
                     className="px-4 pb-4 border-t border-gray-50 pt-4 space-y-4"
                   >
+                    {onUpload && <div className="rounded-xl border border-purple-100 p-3 space-y-2">
+                      <p className="font-semibold text-sm">{event.name || "Event"} photo</p>
+                      {event.image && <img alt={event.name || "Event photo"} src={typeof event.image==="string"?event.image:event.image.url} className="w-full max-h-40 rounded-lg object-cover"/>}
+                      <label className="block rounded-lg bg-purple-700 text-white text-center p-3 text-sm cursor-pointer">{uploading?"Uploading…":"Choose or replace event photo"}<input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={uploading} onChange={async e=>{const file=e.target.files?.[0];e.target.value="";if(!file)return;setUploadError("");try{const url=await onUpload(file);updateEvent(idx,"image",url);}catch(err){setUploadError(err instanceof Error?err.message:"Upload failed");}}}/></label>
+                      {uploadError && <p role="alert" className="text-red-700 text-sm">{uploadError}</p>}
+                    </div>}
                     <EditorField label="Event Name">
                       <EditorInput
                         value={event.name}
@@ -105,7 +112,7 @@ export const EventBuilder = () => {
         </AnimatePresence>
 
         <button
-          onClick={addEvent}
+          disabled={uploading} onClick={addEvent}
           className="w-full py-4 rounded-2xl border-2 border-dashed border-gray-200 text-gray-400 hover:border-purple-300 hover:text-purple-500 hover:bg-purple-50/30 transition-all flex items-center justify-center gap-2 font-bold text-xs uppercase tracking-widest"
         >
           <Plus className="w-4 h-4" />
