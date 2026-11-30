@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { Outlet, Link, useNavigate } from "react-router-dom";
+import { Outlet, Link, useNavigate, useLocation } from "react-router-dom";
 import { 
   Heart, 
   User, 
@@ -24,6 +24,7 @@ import { isAdminUser } from "../lib/auth";
 
 export default function Layout() {
   const navigate = useNavigate();
+  const isBuilder = useLocation().pathname.startsWith("/builder");
   const { user, loading } = useAuth();
   const [showDropdown, setShowDropdown] = useState(false);
 
@@ -41,14 +42,14 @@ export default function Layout() {
   return (
     <div className="min-h-screen flex flex-col font-sans">
       {/* Navigation */}
-      <nav className="h-20 bg-editorial-bg/80 backdrop-blur-xl border-b border-editorial-border/50 z-50 sticky top-0 transition-all duration-500">
-        <div className="max-w-7xl mx-auto px-6 lg:px-12 h-full flex items-center justify-between w-full">
-          <div className="flex items-center gap-16">
+      <nav className="h-16 lg:h-20 shrink-0 bg-editorial-bg/80 backdrop-blur-xl border-b border-editorial-border/50 z-50 sticky top-0 transition-all duration-500">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-12 h-full flex items-center justify-between w-full gap-2">
+          <div className="flex min-w-0 items-center gap-4 xl:gap-16">
             <Link to="/" className="flex items-center gap-3 group">
               <div className="w-10 h-10 rounded-full bg-editorial-ink flex items-center justify-center text-white shadow-2xl group-hover:scale-110 transition-transform duration-700">
                 <Heart className="w-5 h-5 fill-white group-hover:fill-editorial-accent transition-colors" />
               </div>
-              <span className="font-serif italic text-2xl lg:text-3xl tracking-tighter text-editorial-ink">Wedding Invitation</span>
+              <span className="font-serif italic text-lg sm:text-2xl lg:text-3xl tracking-tighter text-editorial-ink">Wedding Invitation</span>
             </Link>
             
             <div className="hidden lg:flex gap-10 text-[11px] font-bold uppercase tracking-[0.2em] text-editorial-secondary">
@@ -72,7 +73,7 @@ export default function Layout() {
                   onClick={() => setShowDropdown(!showDropdown)}
                   className="flex items-center gap-3 p-1.5 pl-4 rounded-full border border-editorial-border hover:border-editorial-accent bg-white transition-all shadow-sm hover:shadow-md group"
                 >
-                  <div className="text-right hidden sm:block">
+                  <div className="text-right hidden xl:block">
                     <div className="text-[10px] font-bold text-editorial-ink leading-tight">{user.displayName || 'Member'}</div>
                     <div className="text-[9px] text-editorial-muted leading-tight">{user.email}</div>
                   </div>
@@ -169,12 +170,12 @@ export default function Layout() {
       </nav>
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col bg-editorial-bg">
+      <main className="flex-1 min-w-0 flex flex-col bg-editorial-bg">
         <Outlet />
       </main>
 
       {/* Footer */}
-      <footer className="py-20 border-t border-editorial-border bg-white text-center">
+      {!isBuilder && <footer className="py-20 border-t border-editorial-border bg-white text-center">
         <div className="max-w-7xl mx-auto px-8">
           <p className="font-serif italic text-2xl mb-6 text-editorial-ink">Wedding Invitation — The World's Most Premium Invitation Suite</p>
           <p className="text-[10px] uppercase tracking-[0.3em] text-editorial-muted mb-12 max-w-2xl mx-auto leading-relaxed">
@@ -189,7 +190,7 @@ export default function Layout() {
             <span>Support</span>
           </div>
         </div>
-      </footer>
+      </footer>}
     </div>
   );
 }

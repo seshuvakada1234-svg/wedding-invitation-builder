@@ -348,6 +348,7 @@ export default function Builder() {
   const [publishedInviteId, setPublishedInviteId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [isPreviewMode, setIsPreviewMode] = useState(false);
+  const [compactTab, setCompactTab] = useState<"edit" | "preview">("edit");
   const [viewDevice, setViewDevice] = useState<"desktop" | "tablet" | "mobile">("desktop");
 
   const prevTemplateRef = useRef<string | undefined>(formData.template);
@@ -1721,22 +1722,25 @@ export default function Builder() {
 
   return (
     <div
-      className={`flex-1 grid transition-all duration-500 overflow-hidden h-[calc(100vh-64px)] bg-white relative ${
-        isPreviewMode ? "grid-cols-1" : "grid-cols-[380px_1fr]"
+      className={`flex-1 min-w-0 min-h-0 grid overflow-hidden h-[calc(100dvh-64px)] lg:h-[calc(100dvh-80px)] bg-white relative grid-rows-[auto_minmax(0,1fr)] lg:grid-rows-1 ${
+        isPreviewMode ? "grid-cols-1" : "grid-cols-1 lg:grid-cols-[minmax(300px,360px)_minmax(0,1fr)]"
       }`}
     >
+      <div className="lg:hidden flex items-center gap-2 p-2 border-b bg-white col-span-full">
+        {(["edit","preview"] as const).map(tab => <button key={tab} type="button" aria-pressed={compactTab === tab} onClick={() => {setCompactTab(tab);setIsPreviewMode(false);}} className={`flex-1 min-h-11 rounded-xl text-sm font-semibold ${compactTab === tab ? "bg-purple-700 text-white" : "bg-gray-100 text-gray-700"}`}>{tab === "edit" ? "Edit invitation" : "Live preview"}</button>)}
+      </div>
       {/* ── Sidebar Editor ── */}
       <AnimatePresence>
         {!isPreviewMode && (
           <motion.aside
-            initial={{ width: 0, opacity: 0 }}
-            animate={{ width: "380px", opacity: 1 }}
-            exit={{ width: 0, opacity: 0 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
             transition={{ duration: 0.4, ease: "easeInOut" }}
-            className="bg-white border-r border-gray-100 flex flex-col h-full shrink-0 z-30 shadow-2xl relative"
+            className={`bg-white border-r border-gray-100 ${compactTab === "edit" ? "flex" : "hidden lg:flex"} flex-col w-full min-w-0 min-h-0 h-full z-30 shadow-sm relative`}
           >
             {/* Header */}
-            <div className="p-6 border-b border-gray-100 bg-linear-to-b from-gray-50 to-white">
+            <div className="p-4 lg:p-6 shrink-0 border-b border-gray-100 bg-linear-to-b from-gray-50 to-white">
               <button
                 onClick={() => navigate("/templates")}
                 className="flex items-center gap-2 text-[10px] font-bold text-gray-400 hover:text-purple-600 transition-colors mb-4 uppercase tracking-[0.2em] group"
@@ -1773,7 +1777,7 @@ export default function Builder() {
             </div>
 
             {/* CMS Sections */}
-            <div className="flex-1 overflow-y-auto px-6 py-8 space-y-10 custom-scrollbar pb-32">
+            <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-4 lg:px-6 py-5 space-y-6 custom-scrollbar [&_input]:max-w-full [&_textarea]:max-w-full [&_select]:max-w-full [&_input]:text-base [&_textarea]:text-base [&_select]:text-base lg:[&_input]:text-sm lg:[&_textarea]:text-sm lg:[&_select]:text-sm">
               <Accordion.Root type="single" defaultValue="identity" collapsible className="space-y-4">
                 <Accordion.Item value="identity" className="border-b border-gray-50 pb-4">
                   <Accordion.Header className="flex">
@@ -1931,7 +1935,7 @@ export default function Builder() {
             </div>
 
             {/* Sidebar Actions */}
-            <div className="p-6 border-t border-gray-100 bg-white/80 backdrop-blur-md absolute bottom-0 inset-x-0">
+            <div className="p-3 lg:p-5 shrink-0 border-t border-gray-100 bg-white" style={{paddingBottom:"max(12px, env(safe-area-inset-bottom))"}}>
                <div className="flex gap-2">
                  <button
                    onClick={handleSaveDraft}
@@ -1978,11 +1982,11 @@ export default function Builder() {
       </AnimatePresence>
 
       {/* ── Main Workspace ── */}
-      <main className="flex-1 flex flex-col bg-gray-50/50 relative overflow-hidden">
-        <header className="h-16 bg-white border-b border-gray-100 z-40 shrink-0">
-          <div className="max-w-7xl mx-auto px-6 h-full flex items-center justify-between">
-            <div className="flex items-center gap-8">
-              <div className="flex items-center gap-3 px-4 py-2 bg-gray-50 rounded-xl border border-gray-100 group cursor-default">
+      <main className={`${compactTab === "preview" || isPreviewMode ? "flex" : "hidden lg:flex"} min-w-0 min-h-0 flex-col bg-gray-50/50 relative overflow-hidden`}>
+        <header className="bg-white border-b border-gray-100 z-40 shrink-0">
+          <div className="max-w-7xl mx-auto px-2 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-2">
+              <div className="hidden 2xl:flex min-w-0 items-center gap-3 px-3 py-2 bg-gray-50 rounded-xl border border-gray-100 group cursor-default">
                 <Globe className="w-4 h-4 text-gray-400 group-hover:text-purple-600 transition-colors" />
                 <div className="flex flex-col">
                    <span className="text-[10px] font-bold text-gray-400 uppercase tracking-tighter leading-none mb-0.5">Live Preview URL</span>
@@ -1990,7 +1994,7 @@ export default function Builder() {
                 </div>
               </div>
 
-              <div className="h-6 w-px bg-gray-200" />
+              <div className="hidden xl:block h-6 w-px bg-gray-200" />
 
               <div className="flex items-center bg-gray-100/50 p-1 rounded-xl border border-gray-100">
                 {(["desktop", "tablet", "mobile"] as const).map((d) => {
@@ -1999,7 +2003,7 @@ export default function Builder() {
                     <button
                       key={d}
                       onClick={() => setViewDevice(d)}
-                      className={`px-3 py-2 rounded-lg transition-all flex items-center gap-2 ${
+                      className={`px-2 sm:px-3 py-2 min-h-10 rounded-lg transition-all flex items-center gap-2 ${
                         viewDevice === d
                           ? "bg-white shadow-md shadow-gray-200/50 text-purple-600"
                           : "text-gray-400 hover:text-gray-600 hover:bg-gray-100"
@@ -2013,8 +2017,8 @@ export default function Builder() {
               </div>
             </div>
 
-            <div className="flex items-center gap-4">
-               <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1 sm:gap-2">
+               <div className="flex items-center gap-1">
                   <button
                     onClick={() => setIsPreviewMode(!isPreviewMode)}
                     className="p-2.5 text-gray-400 hover:text-purple-600 hover:bg-purple-50 rounded-xl transition-all"
@@ -2031,14 +2035,14 @@ export default function Builder() {
                   </button>
                </div>
                
-               <div className="h-6 w-px bg-gray-200" />
+               <div className="hidden xl:block h-6 w-px bg-gray-200" />
 
                {formData.status === 'live' ? (
                   hasUnpublishedChanges ? (
                     <button
                       onClick={() => setShowRedeployModal(true)}
                       disabled={isSaving || isCheckingPayment}
-                      className="bg-editorial-ink text-white px-6 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-black transition-all shadow-lg disabled:opacity-50 flex items-center gap-2"
+                      className="bg-editorial-ink text-white px-3 sm:px-5 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-black transition-all shadow-lg disabled:opacity-50 flex items-center gap-2"
                     >
                       {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Rocket className="w-4 h-4 text-editorial-accent" />}
                       Redeploy
@@ -2046,7 +2050,7 @@ export default function Builder() {
                   ) : (
                     <button
                       disabled
-                      className="bg-green-50 text-green-600 px-6 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-widest border border-green-200 flex items-center gap-2 cursor-default"
+                      className="bg-green-50 text-green-600 px-3 sm:px-5 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-widest border border-green-200 flex items-center gap-2 cursor-default"
                     >
                       <Check className="w-4 h-4" />
                       Website Live
@@ -2056,7 +2060,7 @@ export default function Builder() {
                 <button
                    onClick={() => handleSave()}
                    disabled={isSaving || isCheckingPayment}
-                   className="bg-purple-600 text-white px-6 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-purple-700 transition-all shadow-lg shadow-purple-200 disabled:opacity-50 flex items-center gap-2"
+                   className="bg-purple-600 text-white px-3 sm:px-5 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-purple-700 transition-all shadow-lg shadow-purple-200 disabled:opacity-50 flex items-center gap-2"
                  >
                    {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Rocket className="w-4 h-4" />}
                    Publish Now
@@ -2067,7 +2071,7 @@ export default function Builder() {
         </header>
 
         {/* Live Preview Container */}
-        <div className="flex-1 overflow-auto scrollbar-hide relative pt-8 pb-16 px-4 flex justify-center items-start bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:24px_24px]">
+        <div className="flex-1 min-h-0 min-w-0 overflow-auto scrollbar-hide relative pt-2 lg:pt-6 pb-4 px-1 sm:px-3 flex justify-center items-start bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:24px_24px]">
           <motion.div
             layout
             key={viewDevice}
@@ -2076,12 +2080,13 @@ export default function Builder() {
             transition={{ duration: 0.3 }}
             style={{
               width: deviceWidths[viewDevice],
+              maxWidth: "100%",
               height: "100%",
-              minHeight: viewDevice === "desktop" ? "100%" : "667px",
+              minHeight: 0,
             }}
             className={`bg-white shadow-2xl overflow-hidden relative transition-all duration-500 origin-top rounded-none sm:rounded-xl border border-editorial-border/30 mx-auto ${deviceContainerClasses[viewDevice]}`}
           >
-            <div className="w-full h-full overflow-y-auto custom-scrollbar bg-white">
+            <div className="w-full h-full min-w-0 overflow-y-auto overflow-x-hidden custom-scrollbar bg-white">
               {templateConfig?.component ? (
                 <templateConfig.component
                   {...formData}
@@ -2159,7 +2164,7 @@ export default function Builder() {
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className={`w-full max-w-md rounded-3xl shadow-2xl relative overflow-hidden p-8 ${
+              className={`w-full max-w-md rounded-3xl shadow-2xl relative max-h-[90dvh] overflow-y-auto p-4 sm:p-8 ${
                 formData.template === 'south-india' 
                   ? 'bg-[#fefcf7] border-2 border-[#d4af37]/30 shadow-[#d4af37]/20' 
                   : 'bg-white'
@@ -2276,7 +2281,7 @@ export default function Builder() {
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="bg-white w-full max-w-md rounded-3xl shadow-2xl relative overflow-hidden p-8"
+              className="bg-white w-full max-w-md rounded-3xl shadow-2xl relative max-h-[90dvh] overflow-y-auto p-4 sm:p-8"
             >
               <button
                 onClick={() => setShowRedeployModal(false)}
@@ -2357,7 +2362,7 @@ export default function Builder() {
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="bg-white w-full max-w-md rounded-3xl shadow-2xl relative overflow-hidden p-10"
+              className="bg-white w-full max-w-md rounded-3xl shadow-2xl relative max-h-[90dvh] overflow-y-auto p-4 sm:p-10"
             >
               <div className="text-center mb-10">
                 <div className="w-20 h-20 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-6 border border-green-100">
