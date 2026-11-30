@@ -82,14 +82,14 @@ const TEMPLATE_DEFAULTS: Record<string, string[]> = {
 
 const GALLERY_DEFAULTS: Record<string, string[]> = {
   "housewarming-south": [
-    "https://images.unsplash.com/photo-1582560475093-ba66accbc424?auto=format&fit=crop&q=80&w=800",
-    "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&q=80&w=800",
-    "https://images.unsplash.com/photo-1585338107529-13afc5f02586?auto=format&fit=crop&q=80&w=800",
+    "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(8).jpg",
+    "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(8).jpg",
+    "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(8).jpg",
   ],
   default: [
-    "https://images.unsplash.com/photo-1510076857177-7470076d4098?auto=format&fit=crop&q=80&w=800",
-    "https://images.unsplash.com/photo-1544124499-58912cbddaad?auto=format&fit=crop&q=80&w=800",
-    "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&q=80&w=800",
+    "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(8).jpg",
+    "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(8).jpg",
+    "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(8).jpg",
   ],
 };
 
@@ -414,9 +414,11 @@ export default function Builder() {
   // ─── Derived values ─────────────────────────────────────────────────────────
   const isHousewarming = formData.template === "housewarming-south";
 
+  const newDraftId = useRef(`draft-${crypto.randomUUID()}`);
   const siteSlug =
-    formData.slug ||
     inviteId ||
+    formData.slug ||
+    newDraftId.current ||
     (`${formData.groomName?.toLowerCase() || "groom"}-${formData.brideName?.toLowerCase() || "bride"}`)
       .replace(/\s+/g, "-")
       .replace(/[^a-z0-9-]/g, "") || "new-invite";
@@ -529,7 +531,7 @@ export default function Builder() {
           // Priority: publishedData -> draftData -> template defaults
           const tempId = data.template || data.templateId || initialTemplate;
           const templateConf = getTemplateById(tempId);
-          const templateDefaultCover = templateConf?.previewImage || "https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=800&h=600&fit=crop&auto=format";
+          const templateDefaultCover = templateConf?.previewImage || "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(8).jpg";
 
           const templateDefaults = {
             coverImage: templateDefaultCover,
@@ -926,9 +928,16 @@ export default function Builder() {
   const uploadImage = async (file: File, type: string = "General") => {
     if (!currentUser) throw new Error("Must be logged in to upload.");
 
+    const uploadInviteId = inviteId || formData.slug || newDraftId.current;
+    if (!inviteId) {
+      const draft = getCurrentDataAsDraft();
+      const saved = await authFetch("/api/save-draft", {method:"POST",headers:{"Content-Type":"application/json"},body:safeJsonStringify({id:uploadInviteId,template:currentTemplateId,brideName:draft.brideName,groomName:draft.groomName,weddingDate:draft.weddingDate,location:draft.location,draftData:draft})});
+      if (!saved.ok) throw new Error("Could not create your upload draft. Please save your invitation and retry.");
+      setFormData(prev=>({...prev,slug:uploadInviteId,id:uploadInviteId}));
+    }
     const formDataBody = new FormData();
     formDataBody.append("file", file);
-    formDataBody.append("inviteId", siteSlug);
+    formDataBody.append("inviteId", uploadInviteId);
 
     const res = await authFetch("/api/upload", {
       method: "POST",
@@ -967,7 +976,7 @@ export default function Builder() {
     try {
       const data = await res.json();
 
-      const invId = inviteId || formData.slug || siteSlug;
+      const invId = uploadInviteId;
       const isLive = formData.status === "live" || formData.published;
 
       const imgDoc = {
@@ -1104,7 +1113,7 @@ export default function Builder() {
 
       const id = isEditMode
         ? inviteId || finalizedData.slug || siteSlug
-        : finalizedData.slug || finalizedData.id || Math.random().toString(36).substring(2, 10);
+        : finalizedData.slug || newDraftId.current;
 
       const currentDraft = getCurrentDataAsDraft();
       const inviteData: Partial<WeddingInvite> = {
@@ -1718,6 +1727,7 @@ export default function Builder() {
     mobile: "max-w-[375px]",
   };
 
+  const mediaSlots: Record<string,string[]> = {"royal-emerald":["Gallery photo 1","Gallery photo 2","Gallery photo 3"],"royal-wedding":["Gallery photo 1","Gallery photo 2","Gallery photo 3"],"kerala-envelope-reveal":["Featured photo","Gallery photo 2","Gallery photo 3"],"housewarming-south":["House photo","Family photo"],"south-india":["Hero strip 1 top","Hero strip 1 bottom","Hero strip 2 top","Hero strip 2 bottom","Hero strip 3 top","Hero strip 3 bottom","Story photo","Event 1 photo 2","Event 1 photo 3","Event 1 photo 4","Event 2 photo 2"],"royal-heritage":["Couple photo","Event photo 1","Event photo 2"],"royal-rajasthani":["Gallery photo 1","Gallery photo 2","Gallery photo 3"]};
   const openNewTab = () => window.open(`/site/${siteSlug}`, "_blank");
 
   // ─── Render ──────────────────────────────────────────────────────────────────
@@ -1785,9 +1795,9 @@ export default function Builder() {
                 <div className="h-2 rounded-full bg-purple-100 overflow-hidden"><div className="h-full bg-purple-700 transition-all" style={{width: `${(wizardStep+1)*10}%`}} /></div>
                 <label className="block text-sm font-medium">Jump to step<select className="mt-1 w-full rounded-xl border border-gray-200 p-3 bg-white" value={wizardStep} onChange={e=>setWizardStep(Number(e.target.value))}>{["Couple & date","Cover photo & welcome","Events & venue","Photo gallery","Theme & style","Music","RSVP & contact","Countdown","Sharing","Review & publish"].map((label,i)=><option key={i} value={i}>{i+1}. {label}</option>)}</select></label>
                 {wizardStep===0 && <CoupleIdentity />}
-                {wizardStep===1 && <><div className="rounded-xl border border-purple-200 p-4 space-y-3"><h2 className="font-semibold">Upload cover photo</h2><p className="text-sm text-gray-600">Choose a JPG, PNG or WebP photo. Video backgrounds are not yet editable.</p><label className="block text-center rounded-xl bg-purple-700 text-white p-3 cursor-pointer">{mediaBusy?"Uploading…":"Choose cover photo"}<input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={mediaBusy} onChange={async e=>{const file=e.target.files?.[0];e.target.value="";if(!file)return;setMediaBusy(true);try{const result=await uploadImage(file,"HERO");setFormData(prev=>({...prev,coverImage:result.url,heroImage:result.url,coverImageKey:result.key}));toast.success("Cover photo uploaded");}catch(err){toast.error(err instanceof Error?err.message:"Upload failed");}finally{setMediaBusy(false);}}}/></label>{formData.coverImage && <img className="w-full max-h-48 object-cover rounded-lg" alt="Current cover" src={typeof formData.coverImage==="string"?formData.coverImage:formData.coverImage.url}/>}</div><HeroEditor /></>}
+                {wizardStep===1 && <><div className="rounded-xl border border-purple-200 p-4 space-y-3"><h2 className="font-semibold">Upload cover photo</h2><p className="text-sm text-gray-600">{currentTemplateId==="south-india"?"Use the photo gallery step to replace the six hero-strip photos.":currentTemplateId==="royal-heritage"?"Use the gallery step to replace the couple and event photos. Video backgrounds are not yet editable.":"Choose a JPG, PNG or WebP photo. Video backgrounds are not yet editable."}</p><label className="block text-center rounded-xl bg-purple-700 text-white p-3 cursor-pointer">{mediaBusy?"Uploading…":"Choose cover photo"}<input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={mediaBusy} onChange={async e=>{const file=e.target.files?.[0];e.target.value="";if(!file)return;setMediaBusy(true);try{const result=await uploadImage(file,"HERO");setFormData(prev=>({...prev,coverImage:result.url,heroImage:result.url,coverImageKey:result.key}));toast.success("Cover photo uploaded");}catch(err){toast.error(err instanceof Error?err.message:"Upload failed");}finally{setMediaBusy(false);}}}/></label>{formData.coverImage && <img className="w-full max-h-48 object-cover rounded-lg" alt="Current cover" src={typeof formData.coverImage==="string"?formData.coverImage:formData.coverImage.url}/>}</div><HeroEditor /></>}
                 {wizardStep===2 && <EventBuilder />}
-                {wizardStep===3 && <><label className="block rounded-xl bg-purple-700 text-white p-3 text-center cursor-pointer">{mediaBusy?"Uploading…":"Upload gallery photos"}<input type="file" multiple accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={mediaBusy} onChange={async e=>{const files=Array.from(e.target.files||[]);e.target.value="";if(!files.length)return;setMediaBusy(true);try{for(const file of files){const result=await uploadImage(file,"GALLERY");setFormData(prev=>({...prev,galleryImages:[...(prev.galleryImages||[]),result.url]}));}toast.success("Gallery updated");}catch(err){toast.error(err instanceof Error?err.message:"Upload failed");}finally{setMediaBusy(false);}}}/></label><GalleryManager /></>}
+                {wizardStep===3 && <><div className="space-y-3"><h2 className="font-semibold">Template photo positions</h2>{(mediaSlots[currentTemplateId] || []).map((label,index)=>{const image=formData.galleryImages?.[index];return <div key={index} className="flex gap-3 items-center border rounded-xl p-3">{image && <img alt={label} className="w-16 h-16 rounded-lg object-cover" src={typeof image==="string"?image:image.url}/>}<div className="flex-1 min-w-0"><p className="text-sm font-medium">{label}</p><label className="block mt-2 text-purple-700 font-semibold text-sm cursor-pointer">{mediaBusy?"Uploading…":"Choose or replace photo"}<input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={mediaBusy} onChange={async e=>{const file=e.target.files?.[0];e.target.value="";if(!file)return;setMediaBusy(true);try{const result=await uploadImage(file,"GALLERY");setFormData(prev=>{const images=[...(prev.galleryImages||[])];while(images.length<=index)images.push("");images[index]=result.url;return {...prev,galleryImages:images};});toast.success("Photo updated");}catch(err){toast.error(err instanceof Error?err.message:"Upload failed");}finally{setMediaBusy(false);}}}/></label></div></div>})}</div><label className="block rounded-xl bg-purple-700 text-white p-3 text-center cursor-pointer">{mediaBusy?"Uploading…":"Upload gallery photos"}<input type="file" multiple accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={mediaBusy} onChange={async e=>{const files=Array.from(e.target.files||[]);e.target.value="";if(!files.length)return;setMediaBusy(true);try{for(const file of files){const result=await uploadImage(file,"GALLERY");setFormData(prev=>({...prev,galleryImages:[...(prev.galleryImages||[]),result.url]}));}toast.success("Gallery updated");}catch(err){toast.error(err instanceof Error?err.message:"Upload failed");}finally{setMediaBusy(false);}}}/></label><GalleryManager /></>}
                 {wizardStep===4 && <ThemeCustomizer />}
                 {wizardStep===5 && <MusicSettings />}
                 {wizardStep===6 && <RSVPContact />}
