@@ -284,7 +284,7 @@ export default function RoyalEmeraldTemplate({
       time: "10:00",
       location: "Family Residence, Hyderabad",
       description: "A radiant ritual of turmeric and blessings — where golden paste meets golden hearts, and laughter fills the air as we welcome the family.",
-      image: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=800&q=80"
+      image: "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(8).jpg"
     },
     {
       name: "Sangeet",
@@ -292,7 +292,7 @@ export default function RoyalEmeraldTemplate({
       time: "18:00",
       location: "Grand Ballroom, Taj Hotel, Hyderabad",
       description: "An evening of music, dance, and pure joy — where two families come together as one, celebrating love through song.",
-      image: "https://images.unsplash.com/photo-1604017011826-d3b4c23f8914?w=800&q=80"
+      image: "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(9).jpg"
     },
     {
       name: "Mehndi",
@@ -300,7 +300,7 @@ export default function RoyalEmeraldTemplate({
       time: "11:00",
       location: "Family Residence, Hyderabad",
       description: "As intricate patterns are drawn, mehndi weaves the bride's dreams onto her hands — an age-old art of beauty.",
-      image: "https://images.unsplash.com/photo-1591181520189-abcb0735c65d?w=800&q=80"
+      image: "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(10).jpg"
     }
   ];
 
@@ -308,9 +308,9 @@ export default function RoyalEmeraldTemplate({
 
   // Safe checks for gallery images
   const defaultGallery = [
-    "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&q=80&w=800",
+    "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(11).jpg",
     "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(12).jpg",
-    "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&q=80&w=800"
+    "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(12).jpg"
   ];
   const finalGallery = galleryImages.length > 0 ? galleryImages : defaultGallery;
 
@@ -618,7 +618,7 @@ export default function RoyalEmeraldTemplate({
                 >
                   <div className="relative h-[180px] overflow-hidden">
                     <TemplateImage
-                      image={event.image || "https://images.unsplash.com/photo-1519741497674-611481863552?w=800"}
+                      image={event.image || "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(8).jpg"}
                       alt={event.name}
                       className="w-full h-full object-cover select-none transition-transform duration-500 group-hover:scale-105"
                       isEditable={isEditable}
