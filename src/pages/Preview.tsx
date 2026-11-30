@@ -35,6 +35,15 @@ export default function Preview() {
   }
 
   const TemplateComponent = template.component;
+  const futureDate = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+  const previewData = templateId === "royal-rajasthani" ? {
+    brideName: "Devika",
+    groomName: "Ranveer",
+    weddingDate: futureDate,
+    weddingTime: "19:00",
+    location: "City Palace, Udaipur",
+    venueCity: "Udaipur, Rajasthan",
+  } : demoData;
 
   return (
     <div className="min-h-screen bg-white">
@@ -53,7 +62,7 @@ export default function Preview() {
         }
       `}</style>
       <TemplateComponent 
-        {...(demoData as any)} 
+        {...(previewData as any)} 
         isPreview={true}
       />
     </div>
