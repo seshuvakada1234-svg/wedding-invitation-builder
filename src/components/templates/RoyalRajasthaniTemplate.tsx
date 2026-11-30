@@ -217,7 +217,7 @@ export default function RoyalRajasthaniTemplate(props: RoyalRajasthaniTemplatePr
     
   const coverImage = getImageSrc(  
     draftData.coverImage || draftData.heroImage,  
-    "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&q=80&w=1200"  
+    "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(8).jpg"  
   );  
     
   const events: WeddingEvent[] = (draftData.events && draftData.events.length > 0) ? draftData.events : [  
@@ -226,40 +226,40 @@ export default function RoyalRajasthaniTemplate(props: RoyalRajasthaniTemplatePr
       date: "2026-11-27",  
       time: "10:00 AM",  
       location: "Courtyard of Courtesies, Udaipur",  
-      image: "https://images.unsplash.com/photo-1607344645866-009c522b63e2?auto=format&fit=crop&q=80&w=800"  
+      image: "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(9).jpg"  
     },  
     {  
       name: "Royal Sangeet & Mehendi",  
       date: "2026-11-27",  
       time: "07:00 PM",  
       location: "Mewar Grand Ballroom",  
-      image: "https://images.unsplash.com/photo-1544124499-58912cbddaad?auto=format&fit=crop&q=80&w=800"  
+      image: "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(10).jpg"  
     },  
     {  
       name: "Royal Baraat & Shubh Vivah",  
       date: "2026-11-28",  
       time: "06:30 PM",  
       location: "City Palace Heritage Pavilion",  
-      image: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&q=80&w=800"  
+      image: "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(11).jpg"  
     },  
     {  
       name: "Grand Royal Reception",  
       date: "2026-11-29",  
       time: "08:00 PM",  
       location: "Lakeview Gardens, Udaipur",  
-      image: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&q=80&w=800"  
+      image: "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(12).jpg"  
     }  
   ];  
   
   const galleryImages = (draftData.galleryImages && draftData.galleryImages.length > 0)   
     ? draftData.galleryImages   
     : [  
-        "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&q=80&w=800",  
-        "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&q=80&w=800",  
-        "https://images.unsplash.com/photo-1607344645866-009c522b63e2?auto=format&fit=crop&q=80&w=800",  
-        "https://images.unsplash.com/photo-1544124499-58912cbddaad?auto=format&fit=crop&q=80&w=800",  
-        "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&q=80&w=800",  
-        "https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&q=80&w=800"  
+        "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(11).jpg",  
+        "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(12).jpg",  
+        "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(9).jpg",  
+        "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(10).jpg",  
+        "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(8).jpg",  
+        "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(9).jpg"  
       ];  
   
   const timeline = draftData.timeline || [  
@@ -267,19 +267,19 @@ export default function RoyalRajasthaniTemplate(props: RoyalRajasthaniTemplatePr
       date: "Spring 2023",  
       title: "First Glance in Pink City",  
       description: "Our paths crossed under the warm amber glow of Jaipur, sparking a conversation that never truly ended.",  
-      image: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&q=80&w=600"  
+      image: "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(10).jpg"  
     },  
     {  
       date: "Autumn 2024",  
       title: "The Royal Promise",  
       description: "Overlooking the tranquil waters of Pichola Lake, he asked the question that changed forever into destiny.",  
-      image: "https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&q=80&w=600"  
+      image: "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(11).jpg"  
     },  
     {  
       date: "Winter 2026",  
       title: "Our Forever Begins",  
       description: "Stepping together into sacred vows surrounded by loved ones, timeless royal tradition, and eternal grace.",  
-      image: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&q=80&w=600"  
+      image: "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(12).jpg"  
     }  
   ];  
   
