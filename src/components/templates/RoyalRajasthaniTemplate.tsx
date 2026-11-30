@@ -4,7 +4,7 @@
  */  
   
 import React, { useState, useEffect, useRef } from "react";  
-import { motion, AnimatePresence, useScroll, useTransform } from "motion/react";
+import { motion, AnimatePresence, useScroll, useTransform, useReducedMotion } from "motion/react";
 import {
   Calendar,
   Clock,
@@ -198,9 +198,9 @@ export default function RoyalRajasthaniTemplate(props: RoyalRajasthaniTemplatePr
   
   const brideName = draftData.brideName || "Devika";  
   const groomName = draftData.groomName || "Ranveer";  
-  const weddingDate = draftData.weddingDate || "2026-11-28";  
+  const weddingDate = draftData.weddingDate || props.date || "2026-11-28";  
   const weddingTime = draftData.weddingTime || "19:00";  
-  const location = draftData.venueAddress || draftData.location || "City Palace Heritage Resort, Udaipur, Rajasthan";  
+  const location = draftData.venueAddress || draftData.location || props.venue || "City Palace Heritage Resort, Udaipur, Rajasthan";  
   const venueCity = draftData.venueCity || "Udaipur, Rajasthan";  
   const googleMapsLink = draftData.googleMapsLink || `https://maps.google.com/?q=${encodeURIComponent(location)}`;  
     
@@ -299,7 +299,20 @@ export default function RoyalRajasthaniTemplate(props: RoyalRajasthaniTemplatePr
   
   // Gallery Modal Lightbox  
   const [selectedGalleryIdx, setSelectedGalleryIdx] = useState<number | null>(null);  
-  const [copiedLink, setCopiedLink] = useState(false);  
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [entranceOpened, setEntranceOpened] = useState(false);
+  const reduceMotion = useReducedMotion();
+  const showEntrance = !props.isEditable && !entranceOpened && draftData.enableEnvelope !== false;
+  const entranceButtonRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (showEntrance) entranceButtonRef.current?.focus({ preventScroll: true });
+  }, [showEntrance]);
+  const openEntrance = () => {
+    setEntranceOpened(true);
+    if (autoplayMusic && audioRef.current && audioRef.current.paused) {
+      audioRef.current.play().then(() => setIsPlayingMusic(true)).catch(() => setIsPlayingMusic(false));
+    }
+  };  
   
   // Parallax scroll refs  
   const heroRef = useRef<HTMLDivElement>(null);  
@@ -330,7 +343,7 @@ export default function RoyalRajasthaniTemplate(props: RoyalRajasthaniTemplatePr
     audio.loop = true;  
     audioRef.current = audio;  
   
-    if (autoplayMusic) {  
+    if (autoplayMusic && (props.isEditable || draftData.enableEnvelope === false)) {  
       const playPromise = audio.play();  
       if (playPromise !== undefined) {  
         playPromise  
@@ -343,9 +356,11 @@ export default function RoyalRajasthaniTemplate(props: RoyalRajasthaniTemplatePr
   
     return () => {  
       audio.pause();  
-      audio.src = "";  
+      audio.src = "";
+      if (audioRef.current === audio) audioRef.current = null;
+      setIsPlayingMusic(false);  
     };  
-  }, [musicUrl, autoplayMusic]);  
+  }, [musicUrl, autoplayMusic, props.isEditable, draftData.enableEnvelope]);  
   
   const toggleMusic = () => {  
     if (!audioRef.current && musicUrl) {  
@@ -401,6 +416,41 @@ export default function RoyalRajasthaniTemplate(props: RoyalRajasthaniTemplatePr
         fontFamily: bodyFont,  
       } as React.CSSProperties}  
     >  
+      {/* Cinematic palace entrance: excluded from editable builder canvas. */}
+      <AnimatePresence>
+        {showEntrance && (
+          <motion.div
+            key="royal-palace-entrance"
+            className="absolute inset-x-0 top-0 z-[60] h-[100svh] min-h-[480px] overflow-hidden bg-[#260711]"
+            exit={{ opacity: 0 }}
+            transition={{ duration: reduceMotion ? 0 : 0.8, delay: reduceMotion ? 0 : 0.65 }}
+          >
+            {[-1, 1].map(side => (
+              <motion.div
+                key={side}
+                className={`absolute top-0 bottom-0 w-1/2 overflow-hidden border-[#c99a45] ${side < 0 ? "left-0 border-r-2" : "right-0 border-l-2"}`}
+                style={{ background: "radial-gradient(ellipse at 50% 35%, #8b2941 0%, #4b0b20 65%, #230610 100%)" }}
+                exit={{ x: side < 0 ? "-102%" : "102%" }}
+                transition={{ duration: reduceMotion ? 0 : 1.35, ease: [0.65, 0, 0.25, 1] }}
+                aria-hidden="true"
+              >
+                <div className="absolute inset-3 sm:inset-8 border-2 border-[#d4af37]/70 rounded-t-[45%]" />
+                <div className="absolute inset-6 sm:inset-12 border border-[#d4af37]/40 rounded-t-[45%]" />
+                <div className="absolute inset-x-0 top-[15%] flex justify-center opacity-70"><PaisleyMotif /></div>
+                <div className="absolute inset-x-0 bottom-[12%] flex justify-center opacity-70"><PaisleyMotif /></div>
+                <div className="absolute inset-x-8 top-[32%] bottom-[28%] border border-[#d4af37]/30 rounded-t-full" />
+              </motion.div>
+            ))}
+            <motion.div className="absolute inset-0 flex flex-col items-center justify-center px-5 text-center text-[#f8dfa1]" exit={{ opacity: 0, scale: reduceMotion ? 1 : 0.9 }} transition={{ duration: reduceMotion ? 0 : 0.35 }}>
+              <p className="mb-5 text-xs uppercase tracking-[0.28em]">A royal celebration awaits</p>
+              <div className="mb-6 flex h-24 w-24 items-center justify-center rounded-full border-2 border-[#e8c46e] bg-[#65132b] shadow-xl font-serif text-3xl">{brideName.trim().charAt(0)} &amp; {groomName.trim().charAt(0)}</div>
+              <p className="max-w-full break-words font-serif text-3xl sm:text-5xl">{brideName} &amp; {groomName}</p>
+              <p className="mt-4 text-sm tracking-widest">{weddingDate}</p>
+              <button ref={entranceButtonRef} type="button" onClick={openEntrance} className="mt-8 min-h-12 rounded-full border border-[#f1d084] bg-[#f1d084] px-7 py-4 text-sm font-semibold text-[#4b0b20] shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">Open royal invitation</button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
       {/* ── Background Royal Pattern ── */}  
       <div   
         className="fixed inset-0 pointer-events-none opacity-[0.03] z-0"  
@@ -415,7 +465,7 @@ export default function RoyalRajasthaniTemplate(props: RoyalRajasthaniTemplatePr
       />  
   
       {/* ── Fixed Control Bar ── */}  
-      <div className="fixed top-5 right-5 z-50 flex items-start gap-3">
+      <div className="absolute top-4 right-4 z-40 flex items-start gap-2 sm:top-5 sm:right-5">
         {musicUrl && (
           <OrnamentalMusicButton isPlaying={isPlayingMusic} onClick={toggleMusic} />
         )}
@@ -425,13 +475,13 @@ export default function RoyalRajasthaniTemplate(props: RoyalRajasthaniTemplatePr
       {/* ─────────────────────────────────────────────────────────────────────────  
           1. HERO SECTION - Full-bleed with parallax  
       ───────────────────────────────────────────────────────────────────────── */}  
-      <section ref={heroRef} className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden">  
+      <section ref={heroRef} className="relative min-h-[100svh] flex flex-col items-center justify-center overflow-hidden py-28">  
         {/* Background Image with Parallax */}  
         <motion.div   
           style={{ opacity: heroOpacity, scale: heroScale }}  
           className="absolute inset-0 z-0"  
         >  
-          <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/40 to-black/70 z-10" />  
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/80 via-[#290813]/45 to-black/85 z-10" />  
           <TemplateImage  
             image={coverImage}  
             alt={`${brideName} & ${groomName}`}  
@@ -574,7 +624,7 @@ export default function RoyalRajasthaniTemplate(props: RoyalRajasthaniTemplatePr
                   isEditable={props.isEditable}
                   onEdit={() => props.onEditImage?.("invitation")}
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#2e0a12]/55 via-transparent to-[#d4af37]/15" />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#2e0a12]/55 via-transparent to-[#d4af37]/15" />
               </div>
               <div className="absolute -inset-4 border border-[#D4AF37]/40 -z-10" />
             </motion.div>
@@ -672,7 +722,7 @@ export default function RoyalRajasthaniTemplate(props: RoyalRajasthaniTemplatePr
                     isEditable={props.isEditable}
                     onEdit={() => props.onEditImage?.("events", index)}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#21060d]/85 via-[#21060d]/20 to-transparent" />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#21060d]/85 via-[#21060d]/20 to-transparent" />
 
                   <div className={`absolute ${index === 0 ? "bottom-0 left-0 right-0" : "bottom-0 left-0 right-0"} p-6 sm:p-8`}>
                     <p className="text-[10px] uppercase tracking-[0.35em] text-[#F4D788]/90 mb-3">Ceremony</p>
@@ -779,7 +829,7 @@ export default function RoyalRajasthaniTemplate(props: RoyalRajasthaniTemplatePr
                         alt={item.title}
                         className="w-full h-full object-cover"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#2c0710]/35 via-transparent to-transparent" />
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#2c0710]/35 via-transparent to-transparent" />
                     </div>
                   </div>
                   <div className={index % 2 === 0 ? "md:order-2" : "md:order-1"}>
@@ -826,7 +876,7 @@ export default function RoyalRajasthaniTemplate(props: RoyalRajasthaniTemplatePr
                 viewport={{ once: true, margin: "-50px" }}
                 transition={{ duration: 0.65, delay: index * 0.07, ease: [0.16, 1, 0.3, 1] }}
                 className="break-inside-avoid cursor-pointer group relative overflow-hidden rounded-[2px]"
-                onClick={() => setSelectedGalleryIdx(index)}
+                onClick={() => { if (!props.isEditable) setSelectedGalleryIdx(index); }}
               >
                 <div className={`
                   relative overflow-hidden
@@ -839,8 +889,8 @@ export default function RoyalRajasthaniTemplate(props: RoyalRajasthaniTemplatePr
                     isEditable={props.isEditable}
                     onEdit={() => props.onEditImage?.("gallery", index)}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#23070f]/10 via-transparent to-transparent group-hover:from-[#23070f]/40 transition-colors duration-300" />
-                  <div className="absolute inset-3 border border-[#D4AF37]/0 group-hover:border-[#D4AF37]/65 transition-colors duration-300" />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#23070f]/10 via-transparent to-transparent group-hover:from-[#23070f]/40 transition-colors duration-300" />
+                  <div className="pointer-events-none absolute inset-3 border border-[#D4AF37]/0 group-hover:border-[#D4AF37]/65 transition-colors duration-300" />
                 </div>
               </motion.div>
             ))}
