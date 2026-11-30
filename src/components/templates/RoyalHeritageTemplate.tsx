@@ -85,25 +85,25 @@ export default function RoyalHeritageTemplate({
 
   // ─── Default events ───────────────────────────────────────────────────────
   const defaultEvents = [
-    { name:"Haldi",   date:"2026-12-10", time:"10:00", location:"Bride's Residence",              description:"The Golden Glow",                       image:"https://images.unsplash.com/photo-1606216794074-735e91aa2c92?q=80&w=700" },
-    { name:"Mehendi", date:"2026-12-10", time:"16:00", location:"Bride's Residence",              description:"Art of the Heart",                      image:"https://images.unsplash.com/photo-1595409025192-3566e78b4fde?q=80&w=700" },
-    { name:"Sangeet", date:"2026-12-11", time:"18:00", location:"Sri Venkateswara Function Hall", description:"A Night of Music",                      image:"https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=700" },
-    { name:"Wedding", date:"2026-12-12", time:"19:00", location:"Sri Venkateswara Function Hall", description:"The Sacred Union Muhurtham: 8:15 PM",   image:"https://images.unsplash.com/photo-1519225421980-715cb0215aed?q=80&w=700" },
+    { name:"Haldi",   date:"2026-12-10", time:"10:00", location:"Bride's Residence",              description:"The Golden Glow",                       image:"https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(8).jpg" },
+    { name:"Mehendi", date:"2026-12-10", time:"16:00", location:"Bride's Residence",              description:"Art of the Heart",                      image:"https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(9).jpg" },
+    { name:"Sangeet", date:"2026-12-11", time:"18:00", location:"Sri Venkateswara Function Hall", description:"A Night of Music",                      image:"https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(10).jpg" },
+    { name:"Wedding", date:"2026-12-12", time:"19:00", location:"Sri Venkateswara Function Hall", description:"The Sacred Union Muhurtham: 8:15 PM",   image:"https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(11).jpg" },
   ];
   const displayEvents = events.length > 0 ? events : defaultEvents;
 
   // ─── Gallery fallbacks ────────────────────────────────────────────────────
   const fallbackGallery = [
-    "https://images.unsplash.com/photo-1583939003579-730e3918a45a?q=80&w=600",
-    "https://images.unsplash.com/photo-1606216794074-735e91aa2c92?q=80&w=700",
-    "https://images.unsplash.com/photo-1595409025192-3566e78b4fde?q=80&w=700",
-    "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=700",
-    "https://images.unsplash.com/photo-1519225421980-715cb0215aed?q=80&w=700",
-    "https://images.unsplash.com/photo-1583939003579-730e3918a45a?q=80&w=400",
-    "https://images.unsplash.com/photo-1544124499-58912cbddaad?q=80&w=800",
-    "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&q=80&w=800",
-    "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&q=80&w=800",
-    "https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fit=crop&q=80&w=800",
+    "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(12).jpg",
+    "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(8).jpg",
+    "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(9).jpg",
+    "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(10).jpg",
+    "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(11).jpg",
+    "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(8).jpg",
+    "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(9).jpg",
+    "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(10).jpg",
+    "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(11).jpg",
+    "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(12).jpg",
   ];
   const getGalleryUrl = (idx: number) => {
     if (galleryImages?.[idx]) {
