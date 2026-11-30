@@ -16,9 +16,9 @@ const demoData: Partial<WeddingInvite> = {
     { name: "Reception", date: "Sep 24", time: "7:00 PM", location: "Lakeside Terrace" }
   ],
   galleryImages: [
-    "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&q=80&w=800",
-    "https://images.unsplash.com/photo-1510076857177-7470076d4098?auto=format&fit=crop&q=80&w=800",
-    "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&q=80&w=800"
+    "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(8).jpg",
+    "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(9).jpg",
+    "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(10).jpg"
   ]
 };
 
