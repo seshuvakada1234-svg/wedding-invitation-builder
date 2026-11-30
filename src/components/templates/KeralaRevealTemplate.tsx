@@ -94,7 +94,7 @@ export default function KeralaRevealTemplate({
   googleMapsLink = "",
   googleMapsEmbedUrl = "",
   coordinates = "",
-  coverImage = "https://images.unsplash.com/photo-1601128533718-374ffcca299b?w=1200&q=60",
+  coverImage = "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(8).jpg",
   events = [],
   galleryImages = [],
   story = "Our journey began in the serene backwaters of Konaseema, where the Godavari whispers ancient tales of love. What started as a chance meeting beneath the coconut groves has blossomed into a bond as deep as the river itself.",
@@ -114,9 +114,9 @@ export default function KeralaRevealTemplate({
   ];
 
   const displayGallery = galleryImages.length > 0 ? galleryImages : [
-    "https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=600",
-    "https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?w=600",
-    "https://images.unsplash.com/photo-1519741497674-611481863552?w=600",
+    "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(9).jpg",
+    "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(10).jpg",
+    "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(11).jpg",
   ];
 
   return (
