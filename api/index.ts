@@ -415,7 +415,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
       const amountPaise = TOPUP_RUPEES * 100;
       const rp = getRazorpay();
-      const order = await rp.orders.create({ amount: amountPaise, currency: "INR", receipt: `topup_${inviteId}_${Date.now()}` });
+      const order = await rp.orders.create({ amount: amountPaise, currency: "INR", receipt: `topup_${crypto.randomBytes(12).toString("hex")}` });
       await createOrderRecord({ orderId: order.id, uid, type: "topup", amountPaise, inviteId });
       return res.json({ success: true, order, amount: amountPaise });
     }
@@ -432,7 +432,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
       const amountPaise = REDEPLOY_RUPEES * 100;
       const rp = getRazorpay();
-      const order = await rp.orders.create({ amount: amountPaise, currency: "INR", receipt: `redeploy_${inviteId}_${Date.now()}` });
+      const order = await rp.orders.create({ amount: amountPaise, currency: "INR", receipt: `redeploy_${crypto.randomBytes(12).toString("hex")}` });
       await createOrderRecord({ orderId: order.id, uid, type: "redeploy", amountPaise, inviteId });
       return res.json({ success: true, order, amount: amountPaise });
     }
@@ -592,6 +592,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (payment.order_id !== razorpay_order_id) return res.status(400).json({ success: false, error: "ORDER_PAYMENT_MISMATCH" });
       if (Number(payment.amount) !== REDEPLOY_RUPEES * 100) return res.status(400).json({ success: false, error: "INVALID_AMOUNT" });
       if ((payment.currency || "").toUpperCase() !== "INR") return res.status(400).json({ success: false, error: "INVALID_CURRENCY" });
+
+      if (payment.status !== "captured") return res.status(400).json({ success: false, error: "PAYMENT_NOT_CAPTURED" });
 
       await adminDb.runTransaction(async (txn) => {
         const freshOrder = await txn.get(orderRef);

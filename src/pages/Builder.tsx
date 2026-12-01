@@ -1623,7 +1623,10 @@ export default function Builder() {
   };
 
   const handleRedeploy = async () => {
-    if (!currentUser || isProcessingPayment) return;
+    if (!currentUser || isProcessingPayment || paymentLock.current) return;
+    const redeployInviteId = inviteId || formData.id || siteSlug;
+    paymentLock.current = true;
+    const release = () => { paymentLock.current = false; setIsProcessingPayment(false); };
     setIsProcessingPayment(true);
 
     try {
@@ -1641,7 +1644,7 @@ export default function Builder() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ inviteId: formData.id || inviteId || siteSlug }),
+        body: JSON.stringify({ inviteId: redeployInviteId }),
       });
       const orderData = await orderRes.json();
 
@@ -1651,7 +1654,7 @@ export default function Builder() {
       if (!razorpayLoaded || !(window as any).Razorpay) {
         console.error("Razorpay checkout.js did not load. window.Razorpay is missing.");
         toast.error("Unable to load payment gateway. Please disable blockers and refresh.");
-        setIsProcessingPayment(false);
+        release();
         return;
       }
 
@@ -1665,7 +1668,7 @@ export default function Builder() {
         modal: {
           ondismiss: () => {
             toast.error("Payment cancelled.");
-            setIsProcessingPayment(false);
+            release();
           },
         },
         handler: async function (response: any) {
@@ -1680,7 +1683,7 @@ export default function Builder() {
                 razorpay_order_id: response.razorpay_order_id,
                 razorpay_payment_id: response.razorpay_payment_id,
                 razorpay_signature: response.razorpay_signature,
-                inviteId: formData.id || inviteId,
+                inviteId: redeployInviteId,
               }),
             });
             if (!verifyRes.ok) {
@@ -1702,7 +1705,7 @@ export default function Builder() {
             console.error(err);
             toast.error("An error occurred during verification.");
           } finally {
-            setIsProcessingPayment(false);
+            release();
           }
         },
         prefill: {
@@ -1716,19 +1719,19 @@ export default function Builder() {
       rzp.on("payment.failed", (response: any) => {
         console.error("Razorpay redeploy payment failed:", response?.error || response);
         toast.error(response?.error?.description || "Payment failed. Please try again.");
-        setIsProcessingPayment(false);
+        // Keep checkout locked until dismissal or verification.
       });
       try {
         rzp.open();
       } catch (openError) {
         console.error("Razorpay open error:", openError);
         toast.error("Unable to open payment gateway. Please try again.");
-        setIsProcessingPayment(false);
+        release();
       }
     } catch (error: any) {
       console.error(error);
       toast.error(error.message || "Redeploy failed");
-      setIsProcessingPayment(false);
+      release();
     }
   };
 
