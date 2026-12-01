@@ -49,7 +49,7 @@ export default function Preview() {
 
   const TemplateComponent = template.component;
   const futureDate = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
-  const previewData = templateId === "royal-rajasthani" ? {
+  const previewData = templateId === "tamil-temple" ? {...demoData, brideName:"Nila", groomName:"Vikram", weddingDate:futureDate, weddingTime:"09:00", location:"Tamil Nadu"} : templateId === "royal-rajasthani" ? {
     brideName: "Devika",
     groomName: "Ranveer",
     weddingDate: futureDate,

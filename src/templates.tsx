@@ -1,3 +1,4 @@
+import TamilTempleTemplate from "./components/templates/TamilTempleTemplate";
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -65,6 +66,7 @@ export interface TemplateConfig {
 }
 
 export const templates: TemplateConfig[] = [
+  { id:"tamil-temple", name:"Tamil Temple Cinematic Wedding", category:"premium", publishPrice:1499, thumbnail:"/tamil-temple.svg", previewImage:"/tamil-temple.svg", component:TamilTempleTemplate },
   {
     id: "royal-emerald",
     name: "Royal Emerald Invitation",
