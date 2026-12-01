@@ -344,6 +344,7 @@ export default function Builder() {
   const [showRedeployModal, setShowRedeployModal] = useState(false);
   const [showFinalSuccessModal, setShowFinalSuccessModal] = useState(false);
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
+  const paymentLock = useRef(false);
   const [hasUnpublishedChanges, setHasUnpublishedChanges] = useState(false);
   const [publishedInviteId, setPublishedInviteId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -1490,7 +1491,9 @@ export default function Builder() {
   };
 
   const handlePaymentAndPublish = async () => {
-    if (!currentUser || isProcessingPayment) return;
+    if (!currentUser || isProcessingPayment || paymentLock.current) return;
+    paymentLock.current = true;
+    const release = () => {paymentLock.current=false;setIsProcessingPayment(false);};
     setIsProcessingPayment(true);
 
     const currentTemplate = formData.template || "royal-wedding";
@@ -1508,6 +1511,15 @@ export default function Builder() {
 
       const token = await currentUser.getIdToken();
 
+      const storageKey = "pending-deploy:"+currentUser.uid+":"+currentTemplate;
+      const previousOrder = localStorage.getItem(storageKey);
+      if (previousOrder) {
+        const recoveryRes = await fetch("/api/verify-payment",{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`},body:JSON.stringify({recover:true,razorpay_order_id:previousOrder,templateId:currentTemplate})});
+        const recovered = await recoveryRes.json();
+        if (recovered.success) {setShowPricingModal(false);await handleSave(true);release();return;}
+        if (!recoveryRes.ok || !recovered.pending) throw new Error("Unable to verify previous payment. Please contact support before paying again.");
+        throw new Error("Previous payment is not confirmed yet. Please check payment status with support before retrying.");
+      }
       const orderRes = await fetch("/api/create-order", {
         method: "POST",
         headers: {
@@ -1523,18 +1535,19 @@ export default function Builder() {
       }
 
       const order = orderData.order;
+      localStorage.setItem(storageKey,order.id);
 
       const razorpayLoaded = await loadRazorpay();
       if (!razorpayLoaded || !(window as any).Razorpay) {
         console.error("Razorpay checkout.js did not load. window.Razorpay is missing.");
         toast.error("Unable to load payment gateway. Please disable blockers and refresh.");
-        setIsProcessingPayment(false);
+        release();
         return;
       }
 
       const options = {
         key: razorpayKeyId,
-        amount: templatePricePaise,
+        amount: order.amount,
         currency: "INR",
         name: "Wedding Invitation",
         description: "Publish Your Invitation",
@@ -1542,7 +1555,7 @@ export default function Builder() {
         modal: {
           ondismiss: () => {
             toast.error("Payment cancelled.");
-            setIsProcessingPayment(false);
+            release();
           },
         },
         handler: async function (response: any) {
@@ -1570,18 +1583,16 @@ export default function Builder() {
             if (verifyData.success) {
               toast.success("Payment verified! Finalizing...");
               setShowPricingModal(false);
-              setTimeout(async () => {
-                await handleSave(true);
-              }, 1500);
+              await handleSave(true);
             } else {
               toast.error("Payment verification failed. Please contact support.");
-              setIsProcessingPayment(false);
+              release();
             }
           } catch (err) {
             console.error("Verification error:", err);
             toast.error("An error occurred while verifying your payment.");
           } finally {
-            setIsProcessingPayment(false);
+            release();
           }
         },
         prefill: {
@@ -1595,19 +1606,19 @@ export default function Builder() {
       rzp.on("payment.failed", (response: any) => {
         console.error("Razorpay payment failed:", response?.error || response);
         toast.error(response?.error?.description || "Payment failed. Please try again.");
-        setIsProcessingPayment(false);
+        // Keep checkout locked until dismissal or verification.
       });
       try {
         rzp.open();
       } catch (openError) {
         console.error("Razorpay open error:", openError);
         toast.error("Unable to open payment gateway. Please try again.");
-        setIsProcessingPayment(false);
+        release();
       }
     } catch (error: any) {
       console.error("Payment initialization error:", error);
       toast.error(error.message || "Payment initiation failed");
-      setIsProcessingPayment(false);
+      release();
     }
   };
 
