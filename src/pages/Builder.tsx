@@ -75,7 +75,6 @@ const TEMPLATE_DEFAULTS: Record<string, string[]> = {
   "royal-wedding": ["Haldi", "Mehendi", "Sangeet", "Wedding"],
   "kerala-envelope-reveal": ["Pellikuthuru", "Haldi", "Mehendi", "Wedding"],
   "housewarming-south": ["Gruha Pravesh", "Satyanarayana Vratham"],
-  "tamil-temple": ["Nalangu", "Mehendi", "Muhurtham", "Wedding", "Reception"],
   "royal-emerald": ["Haldi", "Mehendi", "Sangeet", "Wedding"],
   "royal-heritage": ["Haldi", "Mehendi", "Sangeet", "Wedding"],
   "royal-rajasthani": ["Ganesh Puja", "Mehendi & Sangeet", "Haldi Ceremony", "Royal Wedding", "Reception"],
@@ -1750,7 +1749,7 @@ export default function Builder() {
     mobile: "max-w-[375px]",
   };
 
-  const mediaSlots: Record<string,string[]> = {"tamil-temple":["Story photo 1","Story photo 2","Story photo 3","Blessings photo"],"royal-emerald":["Gallery photo 1","Gallery photo 2","Gallery photo 3"],"royal-wedding":["Gallery photo 1","Gallery photo 2","Gallery photo 3"],"kerala-envelope-reveal":["Featured photo","Gallery photo 2","Gallery photo 3"],"housewarming-south":["House photo","Family photo"],"south-india":["Hero strip 1 top","Hero strip 1 bottom","Hero strip 2 top","Hero strip 2 bottom","Hero strip 3 top","Hero strip 3 bottom","Story photo","Event 1 photo 2","Event 1 photo 3","Event 1 photo 4","Event 2 photo 2"],"royal-heritage":["Couple photo","Event photo 1","Event photo 2"],"royal-rajasthani":["Gallery photo 1","Gallery photo 2","Gallery photo 3"]};
+  const mediaSlots: Record<string,string[]> = {"royal-emerald":["Gallery photo 1","Gallery photo 2","Gallery photo 3"],"royal-wedding":["Gallery photo 1","Gallery photo 2","Gallery photo 3"],"kerala-envelope-reveal":["Featured photo","Gallery photo 2","Gallery photo 3"],"housewarming-south":["House photo","Family photo"],"south-india":["Hero strip 1 top","Hero strip 1 bottom","Hero strip 2 top","Hero strip 2 bottom","Hero strip 3 top","Hero strip 3 bottom","Story photo","Event 1 photo 2","Event 1 photo 3","Event 1 photo 4","Event 2 photo 2"],"royal-heritage":["Couple photo","Event photo 1","Event photo 2"],"royal-rajasthani":["Gallery photo 1","Gallery photo 2","Gallery photo 3"]};
   const openNewTab = () => window.open(`/site/${siteSlug}`, "_blank");
 
   // ─── Render ──────────────────────────────────────────────────────────────────
