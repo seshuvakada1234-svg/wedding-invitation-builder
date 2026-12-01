@@ -112,7 +112,7 @@ export default function Site() {
         venueAddress={d.venueAddress}
         venueCity={d.venueCity}
         googleMapsLink={d.googleMapsLink}
-        googleMapsEmbedUrl={d.googleMapsLink}
+        googleMapsEmbedUrl={d.googleMapsEmbedUrl || (d.venueAddress || d.location ? `https://www.google.com/maps?q=${encodeURIComponent(d.venueAddress || d.location)}&output=embed` : "")}
         coordinates={d.coordinates}
         story={d.story}
         storyImage={d.storyImage}

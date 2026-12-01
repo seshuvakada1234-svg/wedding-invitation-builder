@@ -369,6 +369,7 @@ export default function Builder() {
       venueAddress: formData.venueAddress,
       venueCity: formData.venueCity,
       googleMapsLink: formData.googleMapsLink,
+      googleMapsEmbedUrl: formData.googleMapsEmbedUrl,
       coordinates: formData.coordinates,
       story: formData.story,
       events: formData.events,

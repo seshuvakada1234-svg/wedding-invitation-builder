@@ -6,12 +6,21 @@ import { motion, AnimatePresence } from 'motion/react';
 
 export const EventBuilder = ({onUpload, uploading = false}: {onUpload?: (file: File)=>Promise<string>; uploading?: boolean}) => {
   const [uploadError,setUploadError] = React.useState("");
-  const { formData, updateEvent, addEvent, removeEvent } = useEditorStore();
+  const { formData, updateField, updateEvent, addEvent, removeEvent } = useEditorStore();
   const [expandedIndex, setExpandedIndex] = React.useState<number | null>(0);
 
   return (
     <EditorSection title="Itinerary Builder" icon={Calendar}>
       <div className="space-y-4">
+        <div className="rounded-xl border p-3 space-y-3">
+          <h3 className="font-semibold">Main venue & Google Maps</h3>
+          <EditorField label="Venue name"><EditorInput value={formData.location || ""} onChange={e=>updateField("location",e.target.value)} /></EditorField>
+          <EditorField label="Full venue address"><EditorInput value={formData.venueAddress || ""} onChange={e=>updateField("venueAddress",e.target.value)} /></EditorField>
+          <EditorField label="Google Maps share link"><EditorInput value={formData.googleMapsLink || ""} onChange={e=>updateField("googleMapsLink",e.target.value)} placeholder="https://maps.app.goo.gl/..." /></EditorField>
+          <a className="block text-purple-700 underline text-sm" href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(formData.venueAddress || formData.location || "")} target="_blank" rel="noopener noreferrer">Find venue on Google Maps</a>
+          <button type="button" className="w-full border rounded-lg p-2 text-sm" onClick={()=>{const q=(formData.venueAddress || formData.location || "").trim();if(!q)return;updateField("googleMapsLink","https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q));updateField("googleMapsEmbedUrl","https://www.google.com/maps?q="+encodeURIComponent(q)+"&output=embed");}}>Generate map from address</button>
+          <EditorField label="Google Maps embed URL (optional)"><EditorInput value={formData.googleMapsEmbedUrl || ""} onChange={e=>updateField("googleMapsEmbedUrl",e.target.value)} placeholder="https://www.google.com/maps/embed?..." /></EditorField>
+        </div>
         <AnimatePresence mode="popLayout">
           {formData.events?.map((event, idx) => (
             <motion.div
@@ -93,6 +102,7 @@ export const EventBuilder = ({onUpload, uploading = false}: {onUpload?: (file: F
                       </EditorField>
                     </div>
 
+                    <EditorField label="Event Google Maps link"><EditorInput value={event.googleMapsLink || ""} onChange={e=>updateEvent(idx,"googleMapsLink",e.target.value)} placeholder="Paste Google Maps share link" /></EditorField>
                     <EditorField label="Location">
                       <div className="relative">
                         <MapPin className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-gray-400" />

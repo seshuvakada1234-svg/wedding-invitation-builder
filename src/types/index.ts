@@ -6,6 +6,7 @@
 export type TemplateType = 'royal-wedding' | 'kerala-envelope-reveal' | 'housewarming-south' | 'south-india' | 'royal-emerald' | 'royal-heritage' | 'royal-rajasthani';
 
 export interface WeddingEvent {
+  googleMapsLink?: string;
   name: string;
   date: string;
   time: string;
