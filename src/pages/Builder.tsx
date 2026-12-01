@@ -387,6 +387,7 @@ export default function Builder() {
       heroTitle: formData.heroTitle,
       heroSubtitle: formData.heroSubtitle,
       musicUrl: formData.musicUrl,
+      autoplayMusic: formData.autoplayMusic,
       rsvpDeadline: formData.rsvpDeadline,
       whatsappNumber: formData.whatsappNumber,
     });
@@ -630,6 +631,7 @@ export default function Builder() {
             heroTitle: draft.heroTitle,
             heroSubtitle: draft.heroSubtitle,
             musicUrl: draft.musicUrl,
+            autoplayMusic: draft.autoplayMusic,
             rsvpDeadline: draft.rsvpDeadline,
             whatsappNumber: draft.whatsappNumber,
           });
@@ -942,6 +944,7 @@ export default function Builder() {
     }
     const formDataBody = new FormData();
     formDataBody.append("file", file);
+    if(type==="MUSIC") formDataBody.append("mediaType","audio");
     formDataBody.append("inviteId", uploadInviteId);
 
     const res = await authFetch("/api/upload", {
@@ -1804,7 +1807,7 @@ export default function Builder() {
                 {wizardStep===2 && <EventBuilder uploading={mediaBusy} onUpload={async (file)=>{setMediaBusy(true);try{return (await uploadImage(file,"EVENT")).url;}finally{setMediaBusy(false);}}} />}
                 {wizardStep===3 && <><div className="space-y-3"><h2 className="font-semibold">Template photo positions</h2>{(mediaSlots[currentTemplateId] || []).map((label,index)=>{const image=formData.galleryImages?.[index];return <div key={index} className="flex gap-3 items-center border rounded-xl p-3">{image && <img alt={label} className="w-16 h-16 rounded-lg object-cover" src={typeof image==="string"?image:image.url}/>}<div className="flex-1 min-w-0"><p className="text-sm font-medium">{label}</p><label className="block mt-2 text-purple-700 font-semibold text-sm cursor-pointer">{mediaBusy?"Uploading…":"Choose or replace photo"}<input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={mediaBusy} onChange={async e=>{const file=e.target.files?.[0];e.target.value="";if(!file)return;setMediaBusy(true);try{const result=await uploadImage(file,"GALLERY");setFormData(prev=>{const images=[...(prev.galleryImages||[])];while(images.length<=index)images.push("");images[index]=result.url;return {...prev,galleryImages:images};});toast.success("Photo updated");}catch(err){toast.error(err instanceof Error?err.message:"Upload failed");}finally{setMediaBusy(false);}}}/></label></div></div>})}</div><label className="block rounded-xl bg-purple-700 text-white p-3 text-center cursor-pointer">{mediaBusy?"Uploading…":"Upload gallery photos"}<input type="file" multiple accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={mediaBusy} onChange={async e=>{const files=Array.from(e.target.files||[]);e.target.value="";if(!files.length)return;setMediaBusy(true);try{for(const file of files){const result=await uploadImage(file,"GALLERY");setFormData(prev=>({...prev,galleryImages:[...(prev.galleryImages||[]),result.url]}));}toast.success("Gallery updated");}catch(err){toast.error(err instanceof Error?err.message:"Upload failed");}finally{setMediaBusy(false);}}}/></label><GalleryManager /></>}
                 {wizardStep===4 && <ThemeCustomizer />}
-                {wizardStep===5 && <MusicSettings />}
+                {wizardStep===5 && <MusicSettings uploading={mediaBusy} onUpload={async file=>{setMediaBusy(true);try{return (await uploadImage(file,"MUSIC")).url;}finally{setMediaBusy(false);}}} />}
                 {wizardStep===6 && <RSVPContact />}
                 {wizardStep===7 && <CountdownSettings />}
                 {wizardStep===8 && <SEOSettings />}

@@ -89,6 +89,8 @@ export function getFileExtensionFromMime(mime: string): string {
   if (normalized === "image/webp") return "webp";
   if (normalized === "image/gif") return "gif";
   if (normalized === "image/avif") return "avif";
+  if (normalized === "audio/mpeg") return "mp3";
+  if (normalized === "audio/mp4") return "m4a";
   return "bin";
 }
 

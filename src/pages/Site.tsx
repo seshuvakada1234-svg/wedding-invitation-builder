@@ -144,6 +144,7 @@ export default function Site() {
         heroTitle={d.heroTitle}
         heroSubtitle={d.heroSubtitle}
         musicUrl={d.musicUrl}
+        autoplayMusic={d.autoplayMusic}
         rsvpDeadline={d.rsvpDeadline}
         whatsappNumber={d.whatsappNumber}
         isPaid={true} // Site is live

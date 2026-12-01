@@ -38,6 +38,7 @@ interface RoyalEmeraldTemplateProps {
 }
 
 export default function RoyalEmeraldTemplate({
+  musicUrl = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
   brideName = "Zara",
   groomName = "Rayan",
   date = "2026-12-31",
@@ -126,7 +127,8 @@ export default function RoyalEmeraldTemplate({
   // Audio setup
   useEffect(() => {
     // Elegant background classical schema string
-    audioRef.current = new Audio("https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3");
+    if (!musicUrl) return;
+    audioRef.current = new Audio(musicUrl);
     audioRef.current.loop = true;
 
     return () => {
@@ -135,7 +137,7 @@ export default function RoyalEmeraldTemplate({
         audioRef.current = null;
       }
     };
-  }, []);
+  }, [musicUrl]);
 
   const toggleSound = () => {
     if (!audioRef.current) return;

@@ -34,6 +34,7 @@ interface RoyalHeritageTemplateProps {
 }
 
 export default function RoyalHeritageTemplate({
+  musicUrl = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
   brideName = "Sravya",
   groomName = "Akhil",
   date = "2026-12-12",
@@ -136,10 +137,11 @@ export default function RoyalHeritageTemplate({
 
   // ─── Audio setup ──────────────────────────────────────────────────────────
   useEffect(() => {
-    audioRef.current = new Audio("https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3");
+    if (!musicUrl) return;
+    audioRef.current = new Audio(musicUrl);
     audioRef.current.loop = true;
     return () => { audioRef.current?.pause(); audioRef.current = null; };
-  }, []);
+  }, [musicUrl]);
 
   const toggleSound = () => {
     if (!audioRef.current) return;

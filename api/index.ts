@@ -630,7 +630,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (owner.error === "NOT_FOUND") return res.status(404).json({ success: false, error: "Invite not found" });
       if (owner.error) return res.status(403).json({ success: false, error: "FORBIDDEN" });
 
-      const uploadValidation = validateUpload(file);
+      const mediaType = Array.isArray(fields.mediaType) ? fields.mediaType[0] : fields.mediaType;
+      const uploadValidation = mediaType === "audio" ? validateUpload(file,new Set(["audio/mpeg","audio/mp4"]),4*1024*1024) : validateUpload(file);
       if (!uploadValidation.valid) return res.status(400).json({ success: false, error: uploadValidation.error });
 
       const key = buildStorageKey(uid, inviteIdRaw, file.mimetype || "", file.originalFilename || "upload");
