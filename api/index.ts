@@ -23,15 +23,8 @@ import {
   validateUpload,
 } from "../src/lib/security.js";
 
-const DEPLOY_DEFAULT_PRICES: Record<string, number> = {
-  minimal: 499,
-  "housewarming-south": 799,
-  "kerala-wedding": 799,
-  konaseema: 999,
-  "kerala-envelope-reveal": 1299,
-  "royal-wedding": 1499,
-  all_access: 1999,
-};
+import { calculateFreeViews, getPublishPrice } from "../src/lib/pricing.js";
+import { classifyCheckoutRecovery } from "../src/lib/checkoutRecovery.js";
 
 const TOPUP_VIEWS = 1000;
 const TOPUP_RUPEES = 99;
@@ -75,14 +68,7 @@ function normalizeInvitationImages(data: any): any {
   return out;
 }
 
-function calculateFreeViews(price: number) {
-  if (price >= 9999) return 10000;
-  if (price >= 4999) return 5000;
-  if (price >= 1999) return 2000;
-  if (price >= 1499) return 1500;
-  if (price >= 999) return 1000;
-  return 500;
-}
+
 
 let r2Client: S3Client | null = null;
 let razorpay: Razorpay | null = null;
@@ -139,6 +125,13 @@ async function requireOwnedInvite(uid: string, inviteId: string) {
     return { error: "FORBIDDEN", inviteDoc: null as any };
   }
   return { error: null, inviteDoc };
+}
+
+async function recoverCheckout(orderId: string, amountPaise: number) {
+  const rp = getRazorpay();
+  const [order, payments] = await Promise.all([rp.orders.fetch(orderId), rp.orders.fetchPayments(orderId)]);
+  const decision = classifyCheckoutRecovery(order, payments.items, amountPaise);
+  return { decision, order };
 }
 
 async function createOrderRecord(params: {
@@ -304,6 +297,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       delete incoming.redeployCount;
       delete incoming.status;
       delete incoming.published;
+      delete incoming.publishedData;
 
       const sanitized = sanitizeFirestoreData(normalizeInvitationImages(incoming));
       await adminDb.collection("invites").doc(id).set(
@@ -355,6 +349,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
       const sanitized = sanitizeFirestoreData(normalizeInvitationImages(payload));
       const existingData = existing.data() || {};
+      const bookedPrice = userData.paidTemplatePrices?.[templateId];
+      const templatePricing = (await adminDb.collection("templates").doc(templateId).get()).data()?.publishPrice;
+      const includedViews = calculateFreeViews(getPublishPrice(templateId, bookedPrice ?? templatePricing));
       await adminDb.collection("invites").doc(id).set(
         {
           ...sanitized,
@@ -367,8 +364,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           hasUnpublishedChanges: false,
           publishedAt: existingData.publishedAt || admin.firestore.FieldValue.serverTimestamp(),
           updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-          freeViews: existingData.freeViews || calculateFreeViews(Number(DEPLOY_DEFAULT_PRICES[templateId] || 499)),
-          viewsLimit: existingData.viewsLimit || existingData.viewLimit || existingData.freeViews || calculateFreeViews(Number(DEPLOY_DEFAULT_PRICES[templateId] || 499)),
+          freeViews: existingData.freeViews || includedViews,
+          viewsLimit: existingData.viewsLimit || existingData.viewLimit || existingData.freeViews || includedViews,
           viewsUsed: existingData.viewsUsed || existingData.views || 0,
         },
         { merge: true }
@@ -386,17 +383,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         return res.status(400).json({ success: false, error: "INVALID_TEMPLATE_ID" });
       }
 
-      let amountRupees = DEPLOY_DEFAULT_PRICES[templateId] || 499;
       const templateDoc = await adminDb.collection("templates").doc(templateId).get();
-      if (templateDoc.exists) {
-        const t = templateDoc.data() || {};
-        if (t.enabled === false) return res.status(403).json({ success: false, error: "TEMPLATE_DISABLED" });
-        if (Number.isFinite(Number(t.publishPrice)) && Number(t.publishPrice) > 0) {
-          amountRupees = Number(t.publishPrice);
-        }
-      }
+      const templatePricing = templateDoc.data();
+      if (templatePricing?.enabled === false) return res.status(403).json({ success: false, error: "TEMPLATE_DISABLED" });
 
-      const amountPaise = Math.round(amountRupees * 100);
+      const amountPaise = Math.round(getPublishPrice(templateId, templatePricing?.publishPrice) * 100);
+      if (req.body?.expectedAmount !== undefined && req.body.expectedAmount !== amountPaise) {
+        return res.status(409).json({ success: false, error: "PRICE_CHANGED", amount: amountPaise });
+      }
       const rp = getRazorpay();
       const order = await rp.orders.create({ amount: amountPaise, currency: "INR", receipt: `deploy_${Date.now()}_${uid.slice(0,12)}` });
       await createOrderRecord({ orderId: order.id, uid, type: "deploy", amountPaise, templateId });
@@ -447,10 +441,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         if (!isValidRazorpayOrderId(razorpay_order_id)) return res.status(400).json({success:false,error:"INVALID_ORDER"});
         const record = (await adminDb.collection("paymentOrders").doc(razorpay_order_id).get()).data();
         if (!record || record.uid !== uid || record.type !== "deploy" || record.templateId !== templateId) return res.status(403).json({success:false,error:"FORBIDDEN"});
-        const payments = await getRazorpay().orders.fetchPayments(razorpay_order_id);
-        const captured = payments.items.find((p:any)=>p.status==="captured" && Number(p.amount)===Number(record.amountPaise) && p.currency==="INR");
-        if (!captured) return res.json({success:false,pending:true});
-        razorpay_payment_id = captured.id;
+        if (record.status === "paid") return res.json({ success: true, replay: true });
+        const { decision, order } = await recoverCheckout(razorpay_order_id, Number(record.amountPaise));
+        if (decision.state === "pending") return res.json({ success: false, pending: true });
+        if (decision.state === "reopen") return res.json({ success: false, reopen: true, order });
+        razorpay_payment_id = decision.paymentId;
       }
       if (!isValidRazorpayOrderId(razorpay_order_id) || !isValidRazorpayPaymentId(razorpay_payment_id) || (!recovery && !isValidRazorpaySignature(razorpay_signature))) {
         return res.status(400).json({ success: false, error: "INVALID_PAYMENT_PAYLOAD" });
@@ -485,7 +480,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         const normalizedTemplate = String(orderData.templateId || templateId || "minimal").toLowerCase();
         txn.set(adminDb.collection("users").doc(uid), {
           paidTemplates: { [normalizedTemplate]: true },
-          paid: normalizedTemplate === "minimal" || normalizedTemplate === "all_access",
+          paidTemplatePrices: { [normalizedTemplate]: Number(orderData.amountPaise) / 100 },
+          ...(normalizedTemplate === "minimal" || normalizedTemplate === "all_access" ? { paid: true } : {}),
           updatedAt: admin.firestore.FieldValue.serverTimestamp(),
         }, { merge: true });
 
@@ -567,11 +563,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     if (path === "/api/verify-redeploy-payment" && method === "POST") {
       const uid = await verifyUser(req as any);
-      const { razorpay_order_id, razorpay_payment_id, razorpay_signature, inviteId } = req.body || {};
-      if (!isValidInviteId(inviteId) || !isValidRazorpayOrderId(razorpay_order_id) || !isValidRazorpayPaymentId(razorpay_payment_id) || !isValidRazorpaySignature(razorpay_signature)) {
+      if (!rateLimit(`verify-redeploy-payment:${uid}`, 20, 60_000)) return res.status(429).json({ success: false, error: "RATE_LIMITED" });
+      let { razorpay_order_id, razorpay_payment_id, razorpay_signature, inviteId } = req.body || {};
+      const recovery = req.body?.recover === true;
+      if (!isValidInviteId(inviteId) || !isValidRazorpayOrderId(razorpay_order_id) || (!recovery && (!isValidRazorpayPaymentId(razorpay_payment_id) || !isValidRazorpaySignature(razorpay_signature)))) {
         return res.status(400).json({ success: false, error: "INVALID_PAYMENT_PAYLOAD" });
       }
-      if (!verifyRazorpaySignature(razorpay_order_id, razorpay_payment_id, razorpay_signature)) {
+      if (!recovery && !verifyRazorpaySignature(razorpay_order_id, razorpay_payment_id, razorpay_signature)) {
         return res.status(400).json({ success: false, error: "Invalid signature" });
       }
 
@@ -586,6 +584,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         return res.status(403).json({ success: false, error: "FORBIDDEN" });
       }
       if (orderData.status === "paid") return res.json({ success: true, replay: true });
+
+      if (recovery) {
+        const { decision, order } = await recoverCheckout(razorpay_order_id, Number(orderData.amountPaise));
+        if (decision.state === "pending") return res.json({ success: false, pending: true });
+        if (decision.state === "reopen") return res.json({ success: false, reopen: true, order });
+        razorpay_payment_id = decision.paymentId;
+      }
 
       const rp = getRazorpay();
       const payment = await rp.payments.fetch(razorpay_payment_id);

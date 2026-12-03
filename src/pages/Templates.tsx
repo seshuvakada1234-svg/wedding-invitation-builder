@@ -1,3 +1,4 @@
+import { getPublishPrice } from "../lib/pricing";
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -58,7 +59,7 @@ export default function TemplatesPage() {
             await setDoc(tRef, {
               id: t.id,
               name: t.name,
-              publishPrice: t.publishPrice || 999,
+              publishPrice: getPublishPrice(t.id),
               category: t.category || 'classic',
               enabled: true,
               activeUses: 0,
@@ -83,6 +84,7 @@ export default function TemplatesPage() {
       ...tplCode,
       ...tplDb,
       id: tplCode.id,
+      publishPrice: getPublishPrice(tplCode.id, tplDb?.publishPrice),
       enabled: tplDb ? tplDb.enabled : true,
     };
   }).filter(t => t.enabled !== false);

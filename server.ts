@@ -393,6 +393,9 @@ async function startServer() {
     next();
   });
 
+  // The shared handler expects parsed JSON but still streams multipart uploads.
+  app.use(express.json({ limit: "50mb" }));
+
   app.all("/api/*", async (req, res, next) => {
     try {
       await apiHandler(req as any, res as any);
@@ -464,9 +467,6 @@ async function startServer() {
       });
     }
   });
-
-  // JSON body parser — skip for already handled upload
-  app.use(express.json({ limit: "50mb" }));
 
     // ── Get User Invites ──────────────────────────────────────────────────────
     app.get("/api/get-invites", async (req, res) => {

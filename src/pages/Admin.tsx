@@ -1,3 +1,4 @@
+import { getPublishPrice } from "../lib/pricing";
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -221,7 +222,7 @@ export default function Admin() {
           await setDoc(tRef, {
             id: t.id,
             name: t.name,
-            publishPrice: t.publishPrice || 999, // Standard default price if not already in DB
+            publishPrice: getPublishPrice(t.id), // Standard default price if not already in DB
             category: t.category || 'classic',
             enabled: true,
             activeUses: 0,
@@ -1337,7 +1338,7 @@ function TemplatesManager({
                     <input
                       type="number"
                       min="0"
-                      value={prices[tmpl.id] ?? tmpl.publishPrice ?? "499"}
+                      value={prices[tmpl.id] ?? getPublishPrice(tmpl.id)}
                       onChange={(e) =>
                         setPrices((prev) => ({ ...prev, [tmpl.id]: e.target.value }))
                       }
@@ -1347,7 +1348,7 @@ function TemplatesManager({
                   </div>
                 ) : (
                   <p className="text-3xl font-serif italic text-editorial-accent">
-                    ₹{prices[tmpl.id] ?? tmpl.publishPrice ?? "499"}
+                    ₹{prices[tmpl.id] ?? getPublishPrice(tmpl.id)}
                   </p>
                 )}
               </div>

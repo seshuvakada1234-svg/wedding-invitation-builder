@@ -1,3 +1,4 @@
+import { getPublishPrice } from "../lib/pricing";
 import { useEffect, useState } from "react";
 import { doc, onSnapshot } from "firebase/firestore";
 import { db } from "../lib/firebase";
@@ -36,7 +37,7 @@ export default function Preview() {
     if (!templateId || embedded) return;
     return onSnapshot(doc(db,"templates",templateId), snap => {
       const data = snap.data();
-      setPricing({id:templateId,price:typeof data?.publishPrice === "number" ? data.publishPrice : undefined,enabled:data?.enabled});
+      setPricing({id:templateId,price:getPublishPrice(templateId, data?.publishPrice),enabled:data?.enabled});
     }, () => setPricing(null));
   }, [templateId, embedded]);
   if (!template) {
@@ -79,7 +80,7 @@ export default function Preview() {
         {...(previewData as any)} 
         isPreview={true}
       />
-      {!embedded && <div className="fixed inset-x-0 bottom-0 z-[100] flex items-center justify-between gap-3 border-t border-[#e7d9c7] bg-[#fffaf2] px-4 py-3 text-[#70283c] shadow-lg" style={{paddingBottom:"max(12px, env(safe-area-inset-bottom))"}}><div><p className="text-xs">One-time payment</p><p className="font-semibold">{pricing?.id === templateId && pricing.price !== undefined ? `₹${pricing.price.toLocaleString("en-IN")}` : "Price in builder"}</p></div>{pricing?.id === templateId && pricing.enabled === false ? <span>Unavailable</span> : <Link to={`/builder?template=${template.id}`} className="rounded-full bg-[#70283c] px-5 py-3 text-sm font-semibold text-white">Use This Template →</Link>}</div>}
+      {!embedded && <div className="fixed inset-x-0 bottom-0 z-[100] flex items-center justify-between gap-3 border-t border-[#e7d9c7] bg-[#fffaf2] px-4 py-3 text-[#70283c] shadow-lg" style={{paddingBottom:"max(12px, env(safe-area-inset-bottom))"}}><div><p className="text-xs">One-time payment</p><p className="font-semibold">{pricing?.id === templateId && pricing.price !== undefined ? `₹${pricing.price.toLocaleString("en-IN")}` : `₹${getPublishPrice(template.id).toLocaleString("en-IN")}`}</p></div>{pricing?.id === templateId && pricing.enabled === false ? <span>Unavailable</span> : <Link to={`/builder?template=${template.id}`} className="rounded-full bg-[#70283c] px-5 py-3 text-sm font-semibold text-white">Use This Template →</Link>}</div>}
     </div>
   );
 }

@@ -67,7 +67,8 @@ import { RSVPContact } from "../components/editor/RSVPContact";
 import { CountdownSettings } from "../components/editor/CountdownSettings";
 import { SEOSettings } from "../components/editor/SEOSettings";
 
-import { calculateFreeViews } from "../lib/pricing";
+import { calculateFreeViews, getPublishPrice } from "../lib/pricing";
+import { selectEditorSnapshot } from "../lib/checkoutRecovery";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -305,13 +306,14 @@ export default function Builder() {
         }
       });
       
-      setTemplatePrices(prev => ({ ...prev, ...newPrices }));
+      setTemplatePrices(newPrices);
       setDisabledTemplates(newDisabled);
     });
     return () => unsub();
   }, []);
 
   const isTemplateDisabled = disabledTemplates.has(currentTemplateId);
+  const displayedPublishPrice = getPublishPrice(currentTemplateId, templatePrices[currentTemplateId]);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
@@ -359,48 +361,12 @@ export default function Builder() {
   // ── Track changes ──────────────────────────────────────────────────────────
   const loadedDataRef = useRef<string>("");
   useEffect(() => {
-    if (!formData.published) return;
-
-    const currentDataStr = safeJsonStringify({
-      brideName: formData.brideName,
-      groomName: formData.groomName,
-      weddingDate: formData.weddingDate,
-      weddingTime: formData.weddingTime,
-      location: formData.location,
-      venueAddress: formData.venueAddress,
-      venueCity: formData.venueCity,
-      googleMapsLink: formData.googleMapsLink,
-      googleMapsEmbedUrl: formData.googleMapsEmbedUrl,
-      coordinates: formData.coordinates,
-      story: formData.story,
-      events: formData.events,
-      galleryImages: formData.galleryImages,
-      template: formData.template,
-      muhurtham: formData.muhurtham,
-      deity: formData.deity,
-      family: formData.family,
-      eventName: formData.eventName,
-      enable3D: formData.enable3D,
-      enableEnvelope: formData.enableEnvelope,
-      coupleNickname: formData.coupleNickname,
-      weddingHashtag: formData.weddingHashtag,
-      familyNames: formData.familyNames,
-      heroTitle: formData.heroTitle,
-      heroSubtitle: formData.heroSubtitle,
-      musicUrl: formData.musicUrl,
-      autoplayMusic: formData.autoplayMusic,
-      rsvpDeadline: formData.rsvpDeadline,
-      whatsappNumber: formData.whatsappNumber,
-    });
-
-    if (!loadedDataRef.current && isEditMode) {
-      return;
-    }
-
-    if (loadedDataRef.current && loadedDataRef.current !== currentDataStr && !hasUnpublishedChanges) {
+    if (!formData.published || isFetchingInvite || isProcessingPayment) return;
+    if (loadedDataRef.current && !hasUnpublishedChanges &&
+        loadedDataRef.current !== safeJsonStringify(getCurrentDataAsDraft())) {
       setHasUnpublishedChanges(true);
     }
-  }, [formData, hasUnpublishedChanges, isEditMode]);
+  }, [formData, hasUnpublishedChanges, isFetchingInvite, isProcessingPayment]);
 
   const [imageEditorConfig, setImageEditorConfig] = useState<{
     isOpen: boolean;
@@ -457,11 +423,46 @@ export default function Builder() {
     venueAddress: source.venueAddress,
     venueCity: source.venueCity,
     coordinates: source.coordinates,
+    weddingTime: source.weddingTime,
+    primaryColor: source.primaryColor,
+    secondaryColor: source.secondaryColor,
+    accentColor: source.accentColor,
+    fontStyle: source.fontStyle,
+    headingFont: source.headingFont,
+    bodyFont: source.bodyFont,
+    borderRadius: source.borderRadius,
+    shadowIntensity: source.shadowIntensity,
+    animationStyle: source.animationStyle,
+    coupleNickname: source.coupleNickname,
+    familyNames: source.familyNames,
+    weddingHashtag: source.weddingHashtag,
+    coupleMonogram: source.coupleMonogram,
+    musicUrl: source.musicUrl,
+    autoplayMusic: source.autoplayMusic,
+    heroTitle: source.heroTitle,
+    heroSubtitle: source.heroSubtitle,
+    heroButtonText: source.heroButtonText,
+    modalTitle: source.modalTitle,
+    modalSubtitle: source.modalSubtitle,
+    modalButtonText: source.modalButtonText,
+    rsvpTitle: source.rsvpTitle,
+    rsvpSubtitle: source.rsvpSubtitle,
+    rsvpButtonText: source.rsvpButtonText,
+    whatsappNumber: source.whatsappNumber,
+    rsvpDeadline: source.rsvpDeadline,
+    timeline: source.timeline,
+    countdownDate: source.countdownDate,
+    seoTitle: source.seoTitle,
+    seoDescription: source.seoDescription,
+    ogImage: source.ogImage,
+    footerText: source.footerText,
+    modalLabel: source.modalLabel,
   });
 
   // ── Auto-save Draft ────────────────────────────────────────────────────────
   useEffect(() => {
-    if (!currentUser || authLoading || isFetchingInvite || !isEditMode) return;
+    if (!currentUser || authLoading || isFetchingInvite || !isEditMode || isProcessingPayment) return;
+    if (formData.published && !hasUnpublishedChanges) return;
 
     const timer = setTimeout(async () => {
       try {
@@ -501,7 +502,7 @@ export default function Builder() {
     }, 3000); // 3 seconds debounce
 
     return () => clearTimeout(timer);
-  }, [formData, currentUser, authLoading, isFetchingInvite, isEditMode, inviteId, siteSlug, currentTemplateId]);
+  }, [formData, currentUser, authLoading, isFetchingInvite, isEditMode, inviteId, siteSlug, currentTemplateId, hasUnpublishedChanges, isProcessingPayment]);
 
   // ── Load existing invite ────────────────────────────────────────────────────
   useEffect(() => {
@@ -527,16 +528,10 @@ export default function Builder() {
             return;
           }
 
-          // ── CORE HYDRATION ──
-          // On Builder load:
-          // if invitation.status == live:
-          // load publishedData first
-          // Else:
-          // load draftData
-          // Else:
-          // load template defaults
-          // Priority: publishedData -> draftData -> template defaults
-          const tempId = data.template || data.templateId || initialTemplate;
+          // Restore unpublished changes in the editor without changing the guest snapshot.
+          const pendingDraft = data.hasUnpublishedChanges === true;
+          const tempId = (pendingDraft ? data.draftData?.template : data.publishedData?.template)
+            || data.template || data.templateId || initialTemplate;
           const templateConf = getTemplateById(tempId);
           const templateDefaultCover = templateConf?.previewImage || "https://pub-4955b83e8ada4ae98b612bd6113cdc4c.r2.dev/download%20(8).jpg";
 
@@ -555,7 +550,7 @@ export default function Builder() {
             })),
           };
 
-          const draft = data.publishedData || data.draftData || templateDefaults;
+          const draft = selectEditorSnapshot(data.draftData, data.publishedData, templateDefaults, pendingDraft);
 
           const getImgUrl = (val: any): string => {
             if (!val) return "";
@@ -577,7 +572,7 @@ export default function Builder() {
             ? draft.events
             : templateDefaults.events;
 
-          setFormData({
+          const hydrated = {
             ...data, // Keep meta fields (views, status, etc.)
             ...draft, // Overlay actual design content
             heroImage: hydrHero,
@@ -588,54 +583,12 @@ export default function Builder() {
             events: hydrEvents,
             templateId: tempId,
             template: tempId,
-          });
-
-          // Memory for other templates
-          if (data.templateDrafts) {
-             setFormData(prev => ({ ...prev, templateDrafts: data.templateDrafts }));
-          }
-
-          // Sync prevTemplateRef to avoid triggering the template switch effect on initial load
-          prevTemplateRef.current = draft.template || data.template || tempId;
+          };
+          setFormData(hydrated);
+          prevTemplateRef.current = tempId;
           setIsEditMode(true);
-          if (data.status === "live") {
-            setHasUnpublishedChanges(false);
-          } else {
-            setHasUnpublishedChanges(data.hasUnpublishedChanges || false);
-          }
-
-          // Set initial reference data AFTER loading so change-detection
-          // doesn't fire immediately on open
-          loadedDataRef.current = safeJsonStringify({
-            brideName: draft.brideName,
-            groomName: draft.groomName,
-            weddingDate: draft.weddingDate,
-            weddingTime: draft.weddingTime,
-            location: draft.location,
-            venueAddress: draft.venueAddress,
-            venueCity: draft.venueCity,
-            googleMapsLink: draft.googleMapsLink,
-            coordinates: draft.coordinates,
-            story: draft.story,
-            events: hydrEvents,
-            galleryImages: hydrGallery,
-            template: tempId,
-            muhurtham: draft.muhurtham,
-            deity: draft.deity,
-            family: draft.family,
-            eventName: draft.eventName,
-            enable3D: draft.enable3D,
-            enableEnvelope: draft.enableEnvelope,
-            coupleNickname: draft.coupleNickname,
-            weddingHashtag: draft.weddingHashtag,
-            familyNames: draft.familyNames,
-            heroTitle: draft.heroTitle,
-            heroSubtitle: draft.heroSubtitle,
-            musicUrl: draft.musicUrl,
-            autoplayMusic: draft.autoplayMusic,
-            rsvpDeadline: draft.rsvpDeadline,
-            whatsappNumber: draft.whatsappNumber,
-          });
+          setHasUnpublishedChanges(pendingDraft);
+          loadedDataRef.current = safeJsonStringify(getCurrentDataAsDraft(hydrated));
         } else {
           toast.error("Invitation not found.");
           navigate("/dashboard");
@@ -1442,6 +1395,7 @@ export default function Builder() {
 
       setPublishedInviteId(id);
       setSaveSuccess(true);
+      loadedDataRef.current = safeJsonStringify(getCurrentDataAsDraft(inviteData));
       setHasUnpublishedChanges(false);
       setFormData(prev => ({ ...prev, ...inviteData }));
       
@@ -1451,6 +1405,7 @@ export default function Builder() {
         toast.success("🎉 Published successfully!");
         setShowShareModal(true);
       }
+      return true;
     } catch (error: any) {
       console.error("Publish error:", error);
       toast.error(error.message || "Publish failed");
@@ -1497,8 +1452,7 @@ export default function Builder() {
     setIsProcessingPayment(true);
 
     const currentTemplate = formData.template || "royal-wedding";
-    const templatePrice = templatePrices[currentTemplate] || getTemplateById(currentTemplate)?.publishPrice || 999;
-    const templatePricePaise = templatePrice * 100;
+    const expectedAmount = Math.round(displayedPublishPrice * 100);
 
     try {
       const configRes = await fetch("/api/config");
@@ -1513,36 +1467,48 @@ export default function Builder() {
 
       const storageKey = "pending-deploy:"+currentUser.uid+":"+currentTemplate;
       const previousOrder = localStorage.getItem(storageKey);
+      let order: { id: string; amount: number | string } | undefined;
+      const finishPublish = async () => {
+        setShowPricingModal(false);
+        if (await handleSave(true)) localStorage.removeItem(storageKey);
+      };
+
       if (previousOrder) {
-        const recoveryRes = await fetch("/api/verify-payment",{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`},body:JSON.stringify({recover:true,razorpay_order_id:previousOrder,templateId:currentTemplate})});
+        const recoveryRes = await fetch("/api/verify-payment", {
+          method: "POST",
+          headers: {"Content-Type":"application/json", Authorization:`Bearer ${token}`},
+          body: JSON.stringify({recover:true, razorpay_order_id:previousOrder, templateId:currentTemplate}),
+        });
         const recovered = await recoveryRes.json();
-        if (recovered.success) {setShowPricingModal(false);await handleSave(true);release();return;}
-        if (!recoveryRes.ok || !recovered.pending) throw new Error("Unable to verify previous payment. Please contact support before paying again.");
-        throw new Error("Previous payment is not confirmed yet. Please check payment status with support before retrying.");
-      }
-      const orderRes = await fetch("/api/create-order", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ templateId: currentTemplate }),
-      });
-      const orderData = await orderRes.json();
-
-      if (!orderData.success) {
-        throw new Error(orderData.error || "Order creation failed");
+        if (recoveryRes.ok && recovered.success) { await finishPublish(); release(); return; }
+        if (recoveryRes.ok && recovered.reopen) order = recovered.order;
+        else throw new Error("Previous payment could not be confirmed. Check it before paying again.");
       }
 
-      const order = orderData.order;
-      localStorage.setItem(storageKey,order.id);
+      if (!order) {
+        const orderRes = await fetch("/api/create-order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ templateId: currentTemplate, expectedAmount }),
+        });
+        const orderData = await orderRes.json();
+        if (orderData.error === "PRICE_CHANGED" && Number.isFinite(orderData.amount)) {
+          setTemplatePrices(prev => ({ ...prev, [currentTemplate]: orderData.amount / 100 }));
+          throw new Error("The template price changed. Review the new price before paying.");
+        }
+        if (!orderRes.ok || !orderData.success || !orderData.order) throw new Error(orderData.error || "Order creation failed");
+        order = orderData.order;
+        localStorage.setItem(storageKey, orderData.order.id);
+      }
+      if (!order) throw new Error("No checkout order returned.");
+      if (Number(order.amount) !== expectedAmount) {
+        setTemplatePrices(prev => ({ ...prev, [currentTemplate]: Number(order?.amount) / 100 }));
+        throw new Error("Review the price of your existing order before continuing.");
+      }
 
       const razorpayLoaded = await loadRazorpay();
       if (!razorpayLoaded || !(window as any).Razorpay) {
-        console.error("Razorpay checkout.js did not load. window.Razorpay is missing.");
-        toast.error("Unable to load payment gateway. Please disable blockers and refresh.");
-        release();
-        return;
+        throw new Error("Unable to load the payment gateway. You can retry the same order.");
       }
 
       const options = {
@@ -1582,8 +1548,7 @@ export default function Builder() {
 
             if (verifyData.success) {
               toast.success("Payment verified! Finalizing...");
-              setShowPricingModal(false);
-              await handleSave(true);
+              await finishPublish();
             } else {
               toast.error("Payment verification failed. Please contact support.");
               release();
@@ -1638,33 +1603,71 @@ export default function Builder() {
 
       const token = await currentUser.getIdToken();
 
-      const orderRes = await fetch("/api/create-redeploy-order", {
+      const storageKey = "pending-redeploy:"+currentUser.uid+":"+redeployInviteId;
+      const previousOrder = localStorage.getItem(storageKey);
+      let order: { id: string; amount: number | string } | undefined;
+      const finishRedeploy = () => {
+        localStorage.removeItem(storageKey);
+        setPublishedInviteId(redeployInviteId);
+        loadedDataRef.current = safeJsonStringify(getCurrentDataAsDraft());
+        setHasUnpublishedChanges(false);
+        setShowRedeployModal(false);
+        setShowFinalSuccessModal(true);
+        toast.success("Payment verified and changes published.");
+      };
+
+      if (previousOrder) {
+        const recoverRes = await fetch("/api/verify-redeploy-payment", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ recover:true, razorpay_order_id:previousOrder, inviteId:redeployInviteId }),
+        });
+        const recovered = await recoverRes.json();
+        if (recoverRes.ok && recovered.success) { finishRedeploy(); release(); return; }
+        if (recoverRes.ok && recovered.reopen) order = recovered.order;
+        else throw new Error("Previous redeploy payment could not be confirmed. Check it before paying again.");
+      }
+
+      // Save the exact draft to be promoted before opening a payment window.
+      const draft = getCurrentDataAsDraft(await uploadPendingImages(formData));
+      const imageUrl = (value: string | EditableImage | undefined) => typeof value === "string" ? value : value?.url || "";
+      const normalizedDraft = {
+        ...draft,
+        ...normalizeImages(draft),
+        galleryImages: draft.galleryImages.map(imageUrl),
+        events: draft.events.map(event => ({ ...event, image: imageUrl(event.image) })),
+      };
+      const saveRes = await fetch("/api/save-draft", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ inviteId: redeployInviteId }),
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: safeJsonStringify({ id:redeployInviteId, draftData:normalizedDraft }),
       });
-      const orderData = await orderRes.json();
+      if (!saveRes.ok) throw new Error("Could not save your changes. No new payment was started.");
 
-      if (!orderData.success) throw new Error(orderData.error || "Order failed");
-
+      if (!order) {
+        const orderRes = await fetch("/api/create-redeploy-order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ inviteId: redeployInviteId }),
+        });
+        const orderData = await orderRes.json();
+        if (!orderRes.ok || !orderData.success || !orderData.order) throw new Error(orderData.error || "Order failed");
+        order = orderData.order;
+        localStorage.setItem(storageKey, orderData.order.id);
+      }
+      if (!order) throw new Error("No checkout order returned.");
       const razorpayLoaded = await loadRazorpay();
       if (!razorpayLoaded || !(window as any).Razorpay) {
-        console.error("Razorpay checkout.js did not load. window.Razorpay is missing.");
-        toast.error("Unable to load payment gateway. Please disable blockers and refresh.");
-        release();
-        return;
+        throw new Error("Unable to load the payment gateway. You can retry the same order.");
       }
 
       const options = {
         key: razorpayKeyId,
-        amount: orderData.amount,
+        amount: order.amount,
         currency: "INR",
         name: "Wedding Invitation",
         description: "Redeploy Your Invitation",
-        order_id: orderData.order.id,
+        order_id: order.id,
         modal: {
           ondismiss: () => {
             toast.error("Payment cancelled.");
@@ -1692,12 +1695,7 @@ export default function Builder() {
             const verifyData = await verifyRes.json();
 
             if (verifyData.success) {
-              toast.success("Payment verified! Redeploying...");
-              setShowRedeployModal(false);
-              setHasUnpublishedChanges(false);
-              setTimeout(async () => {
-                await handleSave(true);
-              }, 1500);
+              finishRedeploy();
             } else {
               toast.error("Verification failed.");
             }
@@ -1819,7 +1817,7 @@ export default function Builder() {
                 {wizardStep===0 && <CoupleIdentity />}
                 {wizardStep===1 && <><div className="rounded-xl border border-purple-200 p-4 space-y-3"><h2 className="font-semibold">Upload cover photo</h2><p className="text-sm text-gray-600">{currentTemplateId==="south-india"?"Use the photo gallery step to replace the six hero-strip photos.":currentTemplateId==="royal-heritage"?"Use the gallery step to replace the couple and event photos. Video backgrounds are not yet editable.":"Choose a JPG, PNG or WebP photo. Video backgrounds are not yet editable."}</p><label className="block text-center rounded-xl bg-purple-700 text-white p-3 cursor-pointer">{mediaBusy?"Uploading…":"Choose cover photo"}<input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={mediaBusy} onChange={async e=>{const file=e.target.files?.[0];e.target.value="";if(!file)return;setMediaBusy(true);try{const result=await uploadImage(file,"HERO");setFormData(prev=>({...prev,coverImage:result.url,heroImage:result.url,coverImageKey:result.key}));toast.success("Cover photo uploaded");}catch(err){toast.error(err instanceof Error?err.message:"Upload failed");}finally{setMediaBusy(false);}}}/></label>{formData.coverImage && <img className="w-full max-h-48 object-cover rounded-lg" alt="Current cover" src={typeof formData.coverImage==="string"?formData.coverImage:formData.coverImage.url}/>}</div>{(["royal-emerald","royal-wedding","royal-rajasthani"].includes(currentTemplateId)) && <div className="rounded-xl border p-4 space-y-3"><h2 className="font-semibold">{currentTemplateId==="royal-rajasthani"?"Invitation card photo":"Our Story photo"}</h2>{(currentTemplateId==="royal-rajasthani"?formData.invitationImage:formData.storyImage) && <img className="w-full max-h-48 object-cover rounded-lg" alt="Selected photo" src={currentTemplateId==="royal-rajasthani"?formData.invitationImage:formData.storyImage}/>}<label className="block rounded-xl bg-purple-700 text-white p-3 text-center cursor-pointer">{mediaBusy?"Uploading…":"Choose or replace photo"}<input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={mediaBusy} onChange={async e=>{const file=e.target.files?.[0];e.target.value="";if(!file)return;setMediaBusy(true);try{const result=await uploadImage(file,"STORY");setFormData(prev=>({...prev,[currentTemplateId==="royal-rajasthani"?"invitationImage":"storyImage"]:result.url}));toast.success("Photo updated");}catch(err){toast.error(err instanceof Error?err.message:"Upload failed");}finally{setMediaBusy(false);}}}/></label></div>}<HeroEditor /></>}
                 {wizardStep===2 && <EventBuilder uploading={mediaBusy} onUpload={async (file)=>{setMediaBusy(true);try{return (await uploadImage(file,"EVENT")).url;}finally{setMediaBusy(false);}}} />}
-                {wizardStep===3 && <><div className="space-y-3"><h2 className="font-semibold">Template photo positions</h2>{(mediaSlots[currentTemplateId] || []).map((label,index)=>{const image=formData.galleryImages?.[index];return <div key={index} className="flex gap-3 items-center border rounded-xl p-3">{image && <img alt={label} className="w-16 h-16 rounded-lg object-cover" src={typeof image==="string"?image:image.url}/>}<div className="flex-1 min-w-0"><p className="text-sm font-medium">{label}</p><label className="block mt-2 text-purple-700 font-semibold text-sm cursor-pointer">{mediaBusy?"Uploading…":"Choose or replace photo"}<input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={mediaBusy} onChange={async e=>{const file=e.target.files?.[0];e.target.value="";if(!file)return;setMediaBusy(true);try{const result=await uploadImage(file,"GALLERY");setFormData(prev=>{const images=[...(prev.galleryImages||[])];while(images.length<=index)images.push("");images[index]=result.url;return {...prev,galleryImages:images};});toast.success("Photo updated");}catch(err){toast.error(err instanceof Error?err.message:"Upload failed");}finally{setMediaBusy(false);}}}/></label></div></div>})}</div><label className="block rounded-xl bg-purple-700 text-white p-3 text-center cursor-pointer">{mediaBusy?"Uploading…":"Upload gallery photos"}<input type="file" multiple accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={mediaBusy} onChange={async e=>{const files=Array.from(e.target.files||[]);e.target.value="";if(!files.length)return;setMediaBusy(true);try{for(const file of files){const result=await uploadImage(file,"GALLERY");setFormData(prev=>({...prev,galleryImages:[...(prev.galleryImages||[]),result.url]}));}toast.success("Gallery updated");}catch(err){toast.error(err instanceof Error?err.message:"Upload failed");}finally{setMediaBusy(false);}}}/></label><GalleryManager /></>}
+                {wizardStep===3 && <><div className="space-y-3"><h2 className="font-semibold">Template photo positions</h2>{(mediaSlots[currentTemplateId] || []).map((label,index)=>{const image=formData.galleryImages?.[index];return <div key={index} className="flex gap-3 items-center border rounded-xl p-3">{image && <img alt={label} className="w-16 h-16 rounded-lg object-cover" src={typeof image==="string"?image:image.url}/>}<div className="flex-1 min-w-0"><p className="text-sm font-medium">{label}</p><label className="block mt-2 text-purple-700 font-semibold text-sm cursor-pointer">{mediaBusy?"Uploading…":"Choose or replace photo"}<input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={mediaBusy} onChange={async e=>{const file=e.target.files?.[0];e.target.value="";if(!file)return;setMediaBusy(true);try{const result=await uploadImage(file,"GALLERY");setFormData(prev=>{const images=[...(prev.galleryImages||[])];while(images.length<=index)images.push("");images[index]=result.url;return {...prev,galleryImages:images};});toast.success("Photo updated");}catch(err){toast.error(err instanceof Error?err.message:"Upload failed");}finally{setMediaBusy(false);}}}/></label></div></div>})}</div><label className="block rounded-xl bg-purple-700 text-white p-3 text-center cursor-pointer">{mediaBusy?"Uploading…":"Upload gallery photos"}<input type="file" multiple accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={mediaBusy} onChange={async e=>{const files=Array.from((e.currentTarget as HTMLInputElement).files ?? []);e.currentTarget.value="";if(!files.length)return;setMediaBusy(true);try{for(const file of files){const result=await uploadImage(file,"GALLERY");setFormData(prev=>({...prev,galleryImages:[...(prev.galleryImages||[]),result.url]}));}toast.success("Gallery updated");}catch(err){toast.error(err instanceof Error?err.message:"Upload failed");}finally{setMediaBusy(false);}}}/></label><GalleryManager /></>}
                 {wizardStep===4 && <ThemeCustomizer />}
                 {wizardStep===5 && <MusicSettings uploading={mediaBusy} onUpload={async file=>{setMediaBusy(true);try{return (await uploadImage(file,"MUSIC")).url;}finally{setMediaBusy(false);}}} />}
                 {wizardStep===6 && <RSVPContact />}
@@ -2106,7 +2104,7 @@ export default function Builder() {
                   <span className={`text-4xl font-serif font-bold ${
                     formData.template === 'south-india' ? 'text-[#d4af37]' : 'text-editorial-ink'
                   }`}>
-                    ₹{templatePrices[formData.template || "royal-wedding"] || getTemplateById(formData.template || "royal-wedding")?.publishPrice || 999}
+                    ₹{displayedPublishPrice}
                   </span>
                   <span className="text-xs uppercase tracking-widest font-bold text-editorial-muted">One-time</span>
                 </div>
@@ -2124,7 +2122,7 @@ export default function Builder() {
                       "Pay once, valid forever"
                     ]
                   : [
-                    `Up to ${calculateFreeViews(templatePrices[formData.template || "royal-wedding"] || getTemplateById(formData.template || "royal-wedding")?.publishPrice || 0)} views included`,
+                    `Up to ${calculateFreeViews(displayedPublishPrice)} views included`,
                     "Beautiful live website",
                     "Shareable link",
                     "WhatsApp sharing",
@@ -2152,10 +2150,10 @@ export default function Builder() {
                   {isProcessingPayment ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
                   {isProcessingPayment
                     ? "Processing..."
-                    : `Pay ₹${templatePrices[formData.template || "royal-wedding"] || getTemplateById(formData.template || "royal-wedding")?.publishPrice || 999} & Publish`}
+                    : `Pay ₹${displayedPublishPrice} & Publish`}
                 </button>
                 <p className="text-[9px] text-center text-editorial-muted font-medium uppercase tracking-widest bg-editorial-bg py-2 rounded-lg border border-editorial-border/40">
-                  AFTER {calculateFreeViews(templatePrices[formData.template || "royal-wedding"] || getTemplateById(formData.template || "royal-wedding")?.publishPrice || 0)} VIEWS, TOP UP{" "}
+                  AFTER {calculateFreeViews(displayedPublishPrice)} VIEWS, TOP UP{" "}
                   <span className="text-editorial-ink font-bold">₹99</span> TO GET{" "}
                   <span className="text-editorial-ink font-bold">1000 MORE VIEWS</span>
                 </p>
